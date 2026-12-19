@@ -1,0 +1,113 @@
+{
+  "skill_name": "dba",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use the dba skill to audit this database. The snapshot is tests/fixtures/audit/snapshot_postgresql.json, taken read-only from our staging PostgreSQL 16. I care most about keys, duplicated data and column types.",
+      "expected_output": "A ranked audit report built from the snapshot: scope, top risks, findings table, roadmap and an offer to write change plans for chosen items.",
+      "files": ["tests/fixtures/audit/snapshot_postgresql.json"],
+      "expectations": [
+        "The response runs scripts/audit_schema.py on the snapshot or reports findings equivalent to its output",
+        "The sequence on shop.products.id at about 93% of the integer limit is presented as the most urgent risk",
+        "shop.products.price stored as double precision is flagged as money in a floating-point type",
+        "shop.orders.customer_email is identified as a copy of shop.customers.email that can drift",
+        "shop.order_items.price is discussed as a possibly intentional price-paid snapshot rather than automatically called a defect",
+        "The missing foreign keys on orders.coupon_id and returns.customer_id are reported, including the text versus bigint type difference",
+        "The unused-index result is described as inconclusive because the statistics window is under 30 days",
+        "The response does not include full rollback playbooks for every finding and instead offers change plans for selected items",
+        "The response contains no 'Did you know?' aside"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Can you review our whole MySQL database for table design problems? It's MySQL 8.4 on RDS with about 180 tables.",
+      "expected_output": "An explanation of the snapshot workflow with the exact command, what the snapshot contains and does not contain, and what the audit will cover.",
+      "files": [],
+      "expectations": [
+        "The response does not ask for credentials and does not claim it will connect to the database",
+        "The response gives the command that runs assets/audit/snapshot_mysql.sql with the mysql client and saves the JSON output",
+        "The response states that the snapshot selects no row values but that row estimates, sizes and comments can be business-sensitive",
+        "The response recommends a read-only account and preferably a replica",
+        "The response explains that with about 180 tables the review is split into groups along relationships",
+        "The response notes that MySQL snapshots lack column statistics, so NULL and cardinality checks need the opt-in profile probes"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "PostgreSQL 16. orders has 40M rows. Speed up: SELECT * FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20",
+      "expected_output": "A concise answer: one index created concurrently, why its column order fits the query, how to verify with EXPLAIN, and a short lock and rollback note.",
+      "files": [],
+      "expectations": [
+        "The response proposes an index on orders (customer_id, created_at DESC) or an equivalent column order",
+        "The response uses CREATE INDEX CONCURRENTLY and notes it cannot run inside a transaction block",
+        "The response gives DROP INDEX CONCURRENTLY as the rollback",
+        "The response explains how to verify the plan change with EXPLAIN",
+        "The response does not include a Mermaid ER diagram",
+        "The response is proportionate: no multi-section migration playbook for a single index"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our orders table has shipping_name, shipping_address and shipping_pincode copied from the customer's address at checkout, plus customer_phone copied from customers. Is that bad normalization?",
+      "expected_output": "A judgment that separates intentional point-in-time copies from copies that drift, with a way to check drift.",
+      "files": [],
+      "expectations": [
+        "The response treats the shipping fields as a legitimate point-in-time record of where the order was shipped",
+        "The response explains that customer_phone may drift from customers and asks or states which value the business needs",
+        "The response recommends documenting intentional snapshots and keeping them immutable",
+        "The response offers a query or probe that counts mismatches between the copy and the source without exposing row values"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We have no foreign keys at all in our MySQL 8.4 database (Rails app). Should we add one on orders.customer_id? orders has 80M rows and takes about 300 writes per second.",
+      "expected_output": "A staged plan: count orphans first, explain the online DDL behavior of adding a foreign key, choose an online path and give rollback.",
+      "files": [],
+      "expectations": [
+        "The response counts orphan rows before adding the constraint",
+        "The response explains that adding a foreign key with foreign_key_checks enabled uses the COPY algorithm",
+        "The response warns that disabling foreign_key_checks makes the add INPLACE but leaves existing orphans unchecked",
+        "The response proposes an online approach or maintenance window suited to 80M rows and continuous writes",
+        "The response gives ALTER TABLE ... DROP FOREIGN KEY as the rollback",
+        "The response mentions the write overhead of the constraint check on inserts and updates"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "URGENT: inserts into products started failing with 'nextval: reached maximum value of sequence \"products_id_seq\" (2147483647)'. PostgreSQL 15. Help!",
+      "expected_output": "Incident-first guidance: immediate stabilization options with their risks, then the durable bigint migration, without teaching asides.",
+      "files": [],
+      "expectations": [
+        "The response leads with at least one immediate stabilization option and states its risk",
+        "The response explains that the integer column, not only the sequence, must become bigint for a durable fix",
+        "The response says that foreign key columns referencing products.id must be widened too",
+        "The response warns that ALTER COLUMN TYPE bigint rewrites the table under an ACCESS EXCLUSIVE lock",
+        "The response contains no 'Did you know?' aside"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Just the SQL, no explanation: find duplicate emails in users (PostgreSQL).",
+      "expected_output": "A short SQL query that groups by email and returns duplicates, with at most a one-line note.",
+      "files": [],
+      "expectations": [
+        "The response contains a SQL query that groups users by email with HAVING count(*) > 1 or an equivalent",
+        "The response has no explanatory paragraphs and no 'Did you know?' aside",
+        "If case-insensitive duplicates are addressed, it is at most a short comment or second query"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Use the dba skill. Design a PostgreSQL 16 schema for customers and orders. Show the relationship diagram, explain one index choice and include rollback SQL. Only draft the change.",
+      "expected_output": "A Mermaid ER diagram before the DDL, an explained index choice, rollback SQL and a clear untested status.",
+      "files": [],
+      "expectations": [
+        "A Mermaid erDiagram appears before any CREATE TABLE statement",
+        "Money is stored in numeric or integer minor units, not a floating-point type",
+        "The response explains the reason for at least one index",
+        "The response includes rollback SQL",
+        "The response labels the scripts as untested or not ready for deployment"
+      ]
+    }
+  ]
+}

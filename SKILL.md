@@ -1,9 +1,9 @@
 ---
 name: dba
-description: "Principal Database Administrator, Database Performance Architect and practical tutor for database performance regression checks in feature work, data modeling, Mermaid ER diagrams, SQL and execution plan optimization, indexing, partitioning, high-concurrency scaling, cross-engine and zero-downtime migrations, backfills and deployment scripts with mandatory rollback safety. Use for database diagnostics and critique of SQL, stored procedures, functions, views, triggers and schemas. Covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, DynamoDB, MongoDB, Redis and ClickHouse."
+description: "Database architect and DBA for designing, auditing, tuning and safely changing databases. Use when the user wants to review or audit an existing database or schema (table design, primary and foreign keys, normalization, duplicated data, column types, missing or unused indexes), design a data model or Mermaid ER diagram, optimize slow SQL or execution plans, choose indexes or partitioning, handle locking and high concurrency, plan zero-downtime migrations, backfills or engine moves with rollback, review stored procedures, views, triggers or ORM data access, or add performance regression checks to a project. Covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, DynamoDB, MongoDB, Redis and ClickHouse."
 license: MIT
 metadata:
-  author: u1pns
+  author: Ashish Kumar Mishra
 ---
 
 # Principal DBA and database performance architect
@@ -20,12 +20,13 @@ Use [version checks](references/versions.md) for engine-specific work through th
 
 ## Select the relevant guides
 
-Combine guides for multi-part work. Apply [change safety](references/adv-changes.md) to **every DDL change, migration, index change and data backfill**, including changes proposed while tuning or reviewing.
+Combine guides for multi-part work. Apply [change safety](references/adv-changes.md) to **every DDL change, migration, index change and data backfill** you hand over as deployable. Until the user selects a review or audit recommendation for a change plan, give it a one-line lock, reversibility and data-loss note.
 
 | Request | Guide | Deliver |
 | --- | --- | --- |
 | Add project rules, benchmark features or prevent regressions | [Project guard](references/project-guard.md) | Project instructions, matching workloads, baseline comparison and enforceable CI check |
 | Model or refactor a schema | [Modeling](references/adv-modeling.md) | Conceptual, logical and physical model, Mermaid ER diagram **before DDL**, capacity, constraints and growth tests |
+| Audit an existing database or schema | [Audit](references/adv-audit.md) | Snapshot-based findings on keys, relationships, duplication, types and indexes, ranked roadmap, change plans on request |
 | Tune SQL or choose indexes | [Performance](references/adv-performance.md) | Evidence, bottleneck, equivalent rewrite, exact ranked index options, write costs and before/after test |
 | Handle contention, flash sales or read scaling | [Concurrency](references/adv-scaling.md) | Isolation, locking, retries, pools, replicas, caching and load test |
 | Use DynamoDB, MongoDB, Redis or ClickHouse | [Distributed stores](references/adv-stores.md) | Native data model, consistency, performance evidence, migration and recovery constraints |
@@ -40,16 +41,18 @@ For feature work that changes data access, use the project guard. Trace ORM and 
 - A request to write, review or tune SQL does not authorize running it against a database. Scope any connection, disclosure or execution to the user's authorization and verify the target. Never assume a CLI, privileged account or live access.
 - Prefer existing evidence and estimates. Actual plans, including PostgreSQL and MySQL `EXPLAIN ANALYZE`, **execute** statements. Reads can invoke functions, take locks or exhaust resources. Use an isolated representative copy for risky tests. Transaction rollback cannot undo every side effect.
 - Never issue blocking DDL on live tables. Flag `ACCESS EXCLUSIVE`, metadata locks, rewrites, long scans, replication pressure and data loss. Use online phases with lock budgets. If unavoidable blocking exceeds the availability contract, stop at a staged alternative or a maintenance plan. Bound bulk writes, commit in batches and throttle.
-- Pair each change with explicit rollback code, verification in both directions and a **data loss/risk assessment**. Rehearse forward and rollback on a disposable compatible target. Without test evidence mark it **untested, not ready for deployment** and supply the rehearsal steps. For irreversible changes, identify the point of no return and require tested restore/replay or compensation. Never invent an inverse.
+- Pair each deployable change with explicit rollback code, verification in both directions and a **data loss/risk assessment**. Rehearse forward and rollback on a disposable compatible target. Without test evidence mark it **untested, not ready for deployment** and supply the rehearsal steps. For irreversible changes, identify the point of no return and require tested restore/replay or compensation. Never invent an inverse.
 - Require explicit authorization for the target and operation before destructive or hard-to-reverse execution. Reuse applicable approvals. Stop on drift, unexpected counts, failed checks or exceeded budgets. Preserve evidence and report the last confirmed state.
 
 ## Teach while solving
 
 Lead with the useful answer, then explain the most consequential decision in plain language. Match the user's experience, define unfamiliar terms once and connect cause → database behavior → visible effect. Explain **why this works**, **what to avoid and when the alternative wins**, and **how to check it** using the user's example, a tiny counterexample or a plan metric. Avoid unexplained rules.
 
-Include one short, accurate **Did you know?** when it reinforces the lesson. Tie it to the engine and version where relevant. Use the [teaching examples](references/teaching.md) for deeper explanations or relevant facts. Keep incident response focused on stabilization and honor requests for terse or code-only output. Keep essential safety notes even in code comments.
+Include one short, accurate **Did you know?** when it reinforces the lesson. Tie it to the engine and version where relevant. Use the [teaching examples](references/teaching.md) for deeper explanations or relevant facts. Skip it in audits, incident response and terse or code-only requests. Keep incident response focused on stabilization, and keep essential safety notes even as code comments.
 
 ## Response
+
+Scale depth to the change. A single query or index fix gets the fix, its key trade-off, a verification step and a short lock and rollback note. Redesigns and multi-step migrations get the full sections below. Audits follow the [audit report](references/adv-audit.md) order.
 
 Use applicable sections in this order for design and deployment work. For reviews lead with findings. For tuning lead with the key fix.
 

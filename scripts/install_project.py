@@ -8,32 +8,52 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path(".agents/skills/dba")
 BEGIN = "<!-- dba:begin -->"
 END = "<!-- dba:end -->"
+INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
+AUDITOR = "agents/claude/dba-schema-auditor.md"
 
 
 def skill_files():
-    # Only release the runtime files. Never include dumps or local benchmark output.
+    # Only release the runtime files. Never include dumps, snapshots or local benchmark output.
     names = [
-        "SKILL.md", "LICENSE", "agents/openai.yaml",
+        "SKILL.md", "LICENSE", "agents/openai.yaml", AUDITOR,
         "scripts/install_project.py", "scripts/check_performance.py", "scripts/compare_exports.py",
+        "scripts/audit_schema.py",
         "assets/postgresql/up.sql", "assets/postgresql/down.sql",
+        "assets/audit/snapshot_postgresql.sql", "assets/audit/snapshot_mysql.sql",
+        "assets/audit/profile_postgresql.sql", "assets/audit/profile_mysql.sql",
         "assets/project/budgets.example.json", "assets/project/report.example.json",
         "assets/project/rules.md", "assets/project/db-performance.yml",
     ]
     return [Path(name) for name in names] + [
         Path("references") / (name + ".md") for name in (
-            "adv-changes", "adv-diagnostics", "adv-logic", "adv-migrations", "adv-modeling",
+            "adv-audit", "adv-changes", "adv-diagnostics", "adv-logic", "adv-migrations", "adv-modeling",
             "adv-performance", "adv-scaling", "adv-stores", "project-guard", "teaching", "versions")
     ]
 
 
-def plan(project, github):
+def instruction_targets(project, requested):
+    if requested is not None:
+        names = list(dict.fromkeys(n.strip() for n in requested.split(",") if n.strip()))
+        if not names or set(names) - set(INSTRUCTION_FILES):
+            raise ValueError(f"--instruction-files accepts {', '.join(INSTRUCTION_FILES)}")
+        return [Path(n) for n in names]
+    # By default only extend instruction files the project already uses.
+    found = [Path(n) for n in INSTRUCTION_FILES if (project / n).is_symlink() or (project / n).exists()]
+    if not found:
+        raise ValueError("no AGENTS.md, CLAUDE.md or GEMINI.md found; choose files with --instruction-files")
+    return found
+
+
+def plan(project, github=False, requested=None, claude_agents=False):
     if not project.is_dir():
         raise ValueError(f"project directory does not exist: {project}")
     files = {SKILL / name: (ROOT / name).read_bytes() for name in skill_files()}
     if github:
         files[Path(".github/workflows/db-performance.yml")] = files[SKILL / "assets/project/db-performance.yml"]
+    if claude_agents:
+        files[Path(".claude/agents/dba-schema-auditor.md")] = files[SKILL / AUDITOR]
     block = (BEGIN + "\n" + files[SKILL / "assets/project/rules.md"].decode() + END).encode()
-    rules = [Path(name) for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md")]
+    rules = instruction_targets(project, requested)
     changes = []
     for name in [*files, *rules]:
         path = project / name
@@ -63,10 +83,15 @@ def main():
     parser.add_argument("project", type=Path)
     parser.add_argument("--apply", action="store_true", help="write the proposed files")
     parser.add_argument("--github-actions", action="store_true", help="also install the CI workflow")
+    parser.add_argument("--instruction-files", metavar="FILES",
+                        help="comma-separated rule files to create or extend: AGENTS.md, CLAUDE.md, GEMINI.md "
+                             "(default: those that already exist)")
+    parser.add_argument("--claude-agents", action="store_true",
+                        help="also install the Claude Code schema auditor subagent in .claude/agents/")
     args = parser.parse_args()
     project = args.project.resolve()
     try:
-        changes = plan(project, args.github_actions)
+        changes = plan(project, args.github_actions, args.instruction_files, args.claude_agents)
         for name, append, data in changes:
             print("append" if append else "create", name)
             if args.apply:
