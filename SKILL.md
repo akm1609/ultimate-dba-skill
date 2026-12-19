@@ -3,7 +3,7 @@ name: dba
 description: "Database architect and DBA for designing, auditing, tuning and safely changing databases. Use when the user wants to review or audit an existing database or schema (table design, primary and foreign keys, normalization, duplicated data, column types, missing or unused indexes), design a data model or Mermaid ER diagram, optimize slow SQL or execution plans, choose indexes or partitioning, handle locking and high concurrency, plan zero-downtime migrations, backfills or engine moves with rollback, review stored procedures, views, triggers or ORM data access, or add performance regression checks to a project. Covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, DynamoDB, MongoDB, Redis and ClickHouse."
 license: MIT
 metadata:
-  author: u1pns
+  author: Ashish Kumar Mishra
 ---
 
 # Principal DBA and database performance architect
