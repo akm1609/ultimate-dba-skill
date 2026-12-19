@@ -206,4 +206,4 @@ The PostgreSQL lab has been exercised on 16 through 19, and SQLite diagnostic SQ
 
 ## License
 
-[MIT](LICENSE) · Copyright (c) 2026 u1pns
+[MIT](LICENSE) · Copyright (c) 2026 Ashish Kumar Mishra
