@@ -1,4 +1,4 @@
 interface:
   display_name: "Ultimate DBA"
-  short_description: "Design, tune, migrate and review database workloads"
+  short_description: "Design, audit, tune, migrate and review databases"
   default_prompt: "Use $dba to review this database change and provide verification and rollback steps."
