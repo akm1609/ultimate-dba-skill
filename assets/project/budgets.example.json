@@ -1,0 +1,13 @@
+{
+  "context": "postgres16-orders-v1-1M-rows-32-clients-warm",
+  "workloads": {
+    "tenant_feed": {
+      "min_samples": 1000,
+      "metrics": {
+        "p95_ms": {"max": 25, "baseline": 20, "max_regression_pct": 5},
+        "logical_reads_per_call": {"max": 100, "baseline": 80, "max_regression_pct": 0},
+        "writes_per_sec": {"min": 900, "baseline": 1000, "max_regression_pct": 3}
+      }
+    }
+  }
+}

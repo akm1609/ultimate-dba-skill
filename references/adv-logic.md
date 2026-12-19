@@ -1,75 +1,46 @@
-# DBA Skill: Advanced Logic (DB vs Application)
+# Review SQL and database objects
 
-When determining where business rules, constraints, and data integrity logic should reside, you must balance the application layer (Python, Node, PHP) with the database layer (MySQL, SQLite, PostgreSQL, Oracle).
+## Establish the contract
 
-## 1. Database Layer (The "Fortress")
+Identify the dialect and relevant session settings, dependencies, caller privileges, expected output shape and ordering, permitted side effects, transaction owner and error behavior. Review both the definition and representative call sites. Trace a write through all affected objects, including cascades and background jobs. If the contract is ambiguous, show the alternative outcomes and label the assumption.
 
-The database is the ultimate source of truth. It must protect itself from bad data, regardless of the application's bugs or oversights.
+Lead with findings in descending impact. Locate each at a file and line, object and clause, or quoted expression. Give the failure condition and evidence, user impact, smallest safe correction and regression check. Label uncertain findings and identify the evidence that would settle them.
 
-### 1.1 Constraints (First Line of Defense)
+| Priority | Use when |
+| --- | --- |
+| Critical | Credible data loss, wrong durable state, unintended exposure or outage blocks release |
+| High | A reproducible result error, concurrency defect or consequential regression needs correction |
+| Medium | A bounded issue or plausible risk needs a test or mitigation |
+| Low | A concrete maintainability or efficiency improvement has limited immediate impact |
 
-Always prefer DB-level constraints over application validation for data integrity:
+Avoid severity based solely on a plan operator or style. If the review is clean, state what was checked, what could not be checked and any remaining test gaps. Separate improvements from defects.
 
-- `NOT NULL`: Never allow `NULL` unless the absence of a value has a specific business meaning.
-- `UNIQUE`: Prevent duplicates across single or multiple columns (e.g., `UNIQUE(user_id, product_id)`).
-- `CHECK`: In modern engines (MySQL 8.0.16+, PostgreSQL, Oracle, SQLite), use `CHECK` for domain validation (e.g., `CHECK (age >= 18 AND age <= 120)` or `CHECK (status IN ('active', 'inactive'))`).
-  - **[MySQL 5.7 Gotcha]**: MySQL 5.7 parses `CHECK` constraints but silently IGNORES them. They provide zero protection. Use triggers instead if stuck on 5.7.
-  - **[MySQL 8.0.16+ Gotcha]**: `CHECK` constraints are finally enforced, but they CANNOT contain subqueries or reference variables/functions that are non-deterministic (like `NOW()`).
-- `FOREIGN KEY`: With `ON DELETE RESTRICT` to prevent orphan records, or `ON DELETE CASCADE` for automatic cleanup of child records.
+## Inspect by object
 
-### 1.2 Triggers (Automated Internal Maintenance)
+| Object | Questions and checks |
+| --- | --- |
+| SELECT, CTE, reporting SQL | What is unique before and after each join? Check outer-join predicates, missing tenant keys, fan-out, NULL and three-valued logic, duplicate elimination, empty groups, integer division, rounding and time boundaries. Verify stable ordering, window frames and tie behavior. |
+| INSERT, UPDATE, DELETE, upsert, MERGE | Bound the affected keys. Check missing filters, non-unique source matches, lost updates, uniqueness races, retry safety and the intended conflict target. Verify affected counts and generated IDs. Test two writers, a failed batch and a replay. |
+| Stored procedures and packages | Check parameter types/defaults and output/result-set contracts, caller transactions, savepoints, exception propagation and partial commits. Review lock order, isolation, retries, set-based alternatives to per-row work, temporary state in pooled sessions and parameter-sensitive plans. Catching an error without signaling failure can leave a caller believing the write succeeded. |
+| Functions and generated expressions | Check NULL behavior, deterministic/volatility declarations, dependencies on session state, implicit reads or writes and repeated calls per row. Confirm eligibility for indexes, persistence and parallel execution on the target version. |
+| Views | Expand nested definitions, verify one row's meaning, column names/types, filter placement, aggregation and update/check-option behavior. Check callers' ordering, predicate pushdown, dependency invalidation, ownership and grants after replacement. |
+| Materialized views and summaries | Specify the freshness contract, refresh locking, failure visibility and full rebuild cost. Reconcile updates, deletes and late arrivals with source totals. Verify refresh prerequisites on the target. |
+| Triggers and cascades | Identify timing and row vs statement scope. Test zero, one and many affected rows, NULL transitions, recursion, fan-out and failure halfway through the parent statement. Include indirect effects during imports and replay. |
+| Tables, constraints, sequences, partitions and indexes | Verify business uniqueness, key widths, FK actions, nullable checks, constraint enforcement and validation state, generated values after imports and partition boundaries. Check overlapping indexes against the full workload before removal. |
+| Jobs, events and policies | Check time zone, overlapping runs, retry/skip behavior, job ownership after failover, retention bounds, effective roles and tenant visibility. Verify old and new systems cannot both perform a scheduled effect. |
 
-Use triggers strictly for internal, data-focused automation:
+Use typed parameters for values. For dynamic identifiers, map allowed choices to correctly quoted target names. Review invoker/definer rights, name resolution, least privilege and result visibility. Avoid disclosing literals from production data in findings.
 
-- **Audit Trails**: Automatically recording `created_at` or `updated_at` timestamps. (e.g., in SQLite `CREATE TRIGGER update_timestamp BEFORE UPDATE ON my_table BEGIN UPDATE my_table SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id; END;`).
-- **History/Shadow Tables**: Logging old values to a history table `ON UPDATE` or `ON DELETE` for compliance.
-- **Computed Columns (If unsupported natively)**: Calculating and storing a value derived from other columns in the same row.
+## Dialect checks that change the review
 
-**Engine-Specific Trigger Rules:**
+- **SQL Server** — [DML triggers see sets](https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data). Group changes from `inserted` and `deleted` by affected key. Inspect `TRY/CATCH`, `XACT_STATE()`, caller transaction depth and rethrow behavior. Check whether dirty reads via `NOLOCK` violate the report contract.
+- **PostgreSQL** — inspect volatility, strictness, search path and transaction-control context. Check for trigger recursion and planned behavior for prepared parameters. A function returning NULL for NULL inputs may violate a defaulting contract.
+- **MySQL** — verify SQL mode, engine, version-specific constraint enforcement, definer existence and privileges at restore time. Consider per-row trigger cost and implicit commits.
+- **Oracle** — check empty strings treated as NULL, implicit conversions affected by session settings, package state, and the [mutating-table restriction](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/trigger-restrictions.html) in row triggers. Consider a compound trigger with after-statement work. Autonomous commits can outlive a failed caller.
+- **SQLite** — verify foreign-key enforcement on the actual connection, storage classes, trigger recursion settings and effects of conflict resolution. Account for application-defined functions and collations on every client.
 
-- **[MySQL] The Mutating Table Error**: A trigger CANNOT modify the same table it fires on. This will cause an immediate execution error.
-- **[MySQL] Performance**: Triggers fire row-by-row. Do not put heavy logic or complex `JOIN` queries inside triggers.
-- **[PostgreSQL] No Mutating Table Error**: Unlike MySQL, PostgreSQL triggers can safely query or modify the table that fired them (using `BEFORE` or `AFTER` triggers). Trigger logic is written in `PL/pgSQL` functions.
-- **[Oracle]**: _(Placeholder for `MUTATING TABLE` exceptions and `PRAGMA AUTONOMOUS_TRANSACTION`)._
+Prefer declarative constraints for shared invariants. For external effects such as notifications, consider recording an outbox entry in the same transaction and delivering it with idempotent consumers. Verify rollback and duplicate delivery.
 
-### 1.3 Events (MySQL & Oracle)
+## Example finding
 
-Use the built-in Event Scheduler for routine maintenance inside the DB:
-
-- **Data Archiving/Purging**: Automatically deleting rows older than 30 days (`DELETE FROM logs WHERE created_at < NOW() - INTERVAL 30 DAY`).
-- **Aggregation**: Summarizing detailed logs into a daily summary table every night.
-- **[PostgreSQL/SQLite]**: Neither has a native built-in event scheduler enabled by default. For Postgres, use the `pg_cron` extension. For SQLite, rely on external OS-level cron jobs.
-
-### 1.4 Stored Procedures / Functions
-
-Use sparingly. They are appropriate when:
-
-- **Complex Transactional Logic**: A sequence of inserts/updates must happen together, and doing it in the application requires excessive network round-trips.
-- **Legacy Integration**: Multiple applications (or languages) access the same DB and need a unified API.
-
-**Engine-Specific Procedure Rules:**
-
-- **[MySQL] DEFINER vs INVOKER**: Always specify the security context explicitly (`SQL SECURITY DEFINER` vs `INVOKER`) to avoid permission escalation risks.
-- **[MySQL] Cursors are Evil**: Avoid cursors whenever set-based operations are possible. Cursors process row-by-row and are painfully slow. Rewrite logic to use `INSERT ... SELECT` instead.
-  - **BAD (Cursor)**: Looping through rows to calculate a discount and updating one by one.
-  - **GOOD (Set-based)**: `UPDATE orders SET total = total * 0.9 WHERE status = 'gold';`
-- **[PostgreSQL] Functions vs Procedures**: Historically used Functions (`RETURNS void`), but Postgres 11+ supports true Procedures (`CALL`) which can manage their own transactions (`COMMIT`/`ROLLBACK` inside the procedure).
-- **[PostgreSQL] STRICT / RETURNS NULL ON NULL INPUT**: Add this to a function definition so it instantly returns null if any argument is null, saving execution time.
-- **[SQL Server] SET NOCOUNT ON**: Always start stored procedures with `SET NOCOUNT ON`. It stops the server from sending the "x rows affected" message back to the client for every internal operation, drastically reducing network overhead.
-- **[Oracle] PL/SQL Collections**: For bulk operations in Oracle, always use `BULK COLLECT` and `FORALL` instead of row-by-row cursors to minimize context switches between the SQL and PL/SQL engines.
-
-## 2. Application Layer (The "Agile Logic")
-
-Business rules that change frequently or require external context belong in the application code.
-
-### 2.1 External Systems & Integrations
-
-Never use the DB to trigger emails, API calls, or external notifications. The application must handle this after a successful DB commit.
-
-### 2.2 Complex Validations
-
-If validation requires checking external APIs, complex string parsing (e.g., validating a credit card format beyond a simple regex), or comparing data across many disjointed tables, do it in the application.
-
-### 2.3 Business Workflow Logic
-
-If a "Status" change (e.g., `Pending` -> `Shipped`) requires sending an email, charging a card, and updating a counter, orchestrate this in the application layer. Do not bury this workflow in a DB trigger, as it becomes invisible and hard to debug.
+**High — `customer_totals` view, join to `payment`.** A $20 order with two $10 payments contributes $40 to `SUM(o.total)` after the join. `SUM(DISTINCT o.total)` also loses legitimate equal-priced orders. If only paid orders qualify, use an existence test at the order grain. If the report needs payment totals, aggregate payments by the complete order key before joining. Test two tenants sharing an order number, two equal-priced orders, multiple payments and an unpaid order. State whether zero-payment orders should appear.

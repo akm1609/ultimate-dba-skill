@@ -1,0 +1,16 @@
+name: Database performance
+"on": pull_request
+permissions:
+  contents: read
+jobs:
+  db-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Benchmark the candidate against a disposable fixture
+        run: bash -euo pipefail .dba/benchmark.sh > "$RUNNER_TEMP/db-report.json"
+      - name: Enforce reviewed budgets
+        run: python3 .agents/skills/dba/scripts/check_performance.py .dba/budgets.json "$RUNNER_TEMP/db-report.json"

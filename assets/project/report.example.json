@@ -1,0 +1,10 @@
+{
+  "context": "postgres16-orders-v1-1M-rows-32-clients-warm",
+  "workloads": {
+    "tenant_feed": {
+      "samples": 1200,
+      "errors": 0,
+      "metrics": {"p95_ms": 20.5, "logical_reads_per_call": 79, "writes_per_sec": 980}
+    }
+  }
+}

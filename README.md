@@ -1,83 +1,167 @@
-# DBA AI Skill (Super DBA)
+# Ultimate DBA
 
-A comprehensive, engine-aware Database Administration (DBA) toolkit designed for AI CLI agents (like Claude Code, Gemini CLI, OpenCode).
+A portable **`dba` skill for Claude, Gemini and ChatGPT**. It reviews database changes, designs schemas, tunes queries, plans migrations and teaches the reasoning behind each decision. It also supplies project rules and a CI check for performance regressions.
 
-## 🎯 Intention & Goal
+## Installation
 
-The goal of this skill is to transform your AI assistant into a Senior Database Administrator. Instead of relying on generic or hallucinated SQL advice, this skill provides the AI with strict, battle-tested rules for schema design, query optimization, indexing strategies, and zero-downtime migrations.
+Choose where you want to use `dba`. For a first install from source, [build the installation files](#build-the-installation-files) before following the agent instructions. The team installer runs directly from source.
 
-It is structured using an **80/20 architecture**:
+| Where you work | Setup |
+| --- | --- |
+| Claude Code | [Install the `/dba` command](#claude-code) |
+| Gemini CLI, Codex, OpenCode, GitHub Copilot, Cursor, Antigravity or Devin | [Install the shared skill folder](#other-coding-agents) |
+| Hosted chat | [Claude.ai](#claudeai) · [Gemini Gems](#gemini-gems) · [ChatGPT](#chatgpt) |
+| A team repository | [Install project rules](#add-it-to-a-project) and optionally [enforce performance budgets](#enforce-performance-budgets) |
+| Another agent | [Use its skill or instructions interface](#other-agents) |
 
-- `SKILL.md` (Root): Contains the 80% universal rules for all relational databases (SARGability, Normalization, Leftmost Prefix).
-- `references/` (Folder): Contains the 20% engine-specific deep dives (Execution Plans, advanced DDL gotchas, and diagnostic scripts) that the AI reads dynamically when needed.
+### Build the installation files
 
-## 🗄️ Supported Databases
+If you already have the ZIP or both text files, skip the build. Otherwise, open a terminal in the repository root, the directory containing `SKILL.md` and `tools/`. For a fresh checkout, first run `git clone https://github.com/akm1609/ultimate-dba-skill.git` and `cd ultimate-dba-skill`.
 
-This skill is highly specialized and handles the historical quirks, breaking changes, and performance tuning for the world's Top 5 Relational Database Management Systems (RDBMS):
+Use Python 3.10 or newer. No extra Python packages are required.
 
-- **MySQL**: From 5.7 legacy traps (missing CTEs, ignored `CHECK` constraints) up to modern 8.0/8.4 LTS gotchas (implicit sorting removal, `ONLY_FULL_GROUP_BY` enforcement).
-- **PostgreSQL**: Deep knowledge of PG 11 through 15+ breaking changes (the death of `OIDs`, the `public` schema security trap, CTE materialization changes, and B-Tree deduplication).
-- **Microsoft SQL Server (T-SQL)**: Advanced insights on DMVs, Execution Plans, and version traps (like the `STRING_SPLIT` ordering glitch or `NOLOCK` abuse).
-- **Oracle**: Mastery of PL/SQL collections, 12c Identity columns (escaping Sequence-Trigger hell), the `ROWNUM` pagination nightmare, and the 23ai `BOOLEAN` miracle.
-- **SQLite**: Navigating the transition from legacy "Flexible Typing" to Modern `STRICT` tables, the addition of `DROP COLUMN` support, and JSONB.
+```sh
+python3 tools/build.py
+```
 
-## ⚡ Core Capabilities
+On Windows, replace `python3` with `py -3` in this guide. The build generates three files in `dist/`. You can build once and reuse them across agents.
 
-1. **SQL Auditing & Review**: A strict workflow for reviewing schemas and queries, classifying findings by severity (CRITICAL, WARNING, SUGGESTION, INFO).
-2. **Schema Design**: Universal normalization rules, right-sizing data types, and engine-specific traps (like never using UUIDs as Primary Keys in InnoDB).
-3. **Query Optimization**: Enforcing SARGability, Covering Indexes, and rewriting subqueries.
-4. **Execution Plan Analysis**: Deciphering `EXPLAIN FORMAT=JSON` (MySQL), `EXPLAIN (ANALYZE, BUFFERS)` (Postgres), SSMS Execution Plans, and `DBMS_XPLAN` (Oracle).
-5. **Zero-Downtime Migrations**: Safe DDL operations for massive production tables using the "Shadow Table" approach and online index creation.
-6. **Diagnostics**: Health-check scripts to find unused indexes, calculate table bloat (dead tuples), and identify slow queries across engines.
+| File | What to do with it |
+| --- | --- |
+| `dist/dba.zip` | Upload the intact ZIP to a skill uploader, or extract it into a local skills directory. |
+| `dist/instructions.txt` | Paste the contents into the agent's instructions field. |
+| `dist/knowledge.txt` | Attach the file as knowledge or a project source alongside the instructions. |
 
-## 🚀 Installation & Usage
+### Claude Code
 
-To use this skill with your favorite AI CLI agent (like OpenCode, Claude Code, or Gemini CLI), you simply need to place it in the agent's designated `skills` directory.
+For a personal [Claude Code skill](https://code.claude.com/docs/en/skills) available across projects, run these commands from the skill repository on macOS or Linux.
 
-1. **Clone the repository**:
+```sh
+mkdir -p "$HOME/.claude/skills"
+unzip -n dist/dba.zip -d "$HOME/.claude/skills"
+```
 
-   ```bash
-   git clone https://github.com/u1pns/skill-dba.git
-   ```
+For **one repository only**, extract the ZIP into that repository's `.claude/skills/` instead. The final path should be `.claude/skills/dba/SKILL.md`. Commit the whole `dba/` folder to share the command with the team.
 
-2. **Move to your agent's skills folder**:
-   ```bash
-   # For OpenCode:
-   mv skill-dba ~/.config/opencode/skills/dba
-   ```
+On Windows, extract the ZIP with File Explorer and copy the resulting `dba` folder into `%USERPROFILE%\.claude\skills\` for personal use, or into `.claude\skills\` in your project.
 
-> **💡 Pro Tip (Symlinking for Multiple Agents):**
-> If you use multiple AI CLI tools and want them all to share this DBA skill without duplicating files, keep the cloned repository in a central location (e.g., `~/ai-skills/`) and create a **symlink** to each agent's skill directory:
->
-> ```bash
-> # 1. Clone to a central location
-> git clone https://github.com/u1pns/skill-dba.git ~/ai-skills/dba
->
-> # 2. Create symlinks for your agents
-> ln -s ~/ai-skills/dba ~/.config/opencode/skills/dba
-> ln -s ~/ai-skills/dba ~/.claude/skills/dba
-> ```
+Start a Claude Code session in your project. Run `/skills` to check for `dba`, then try `/dba Explain why COUNT(email) and COUNT(*) can differ in PostgreSQL.` If you already see a synced copy from Claude.ai, you can use it without another installation.
 
-## 📄 License
+### Other coding agents
 
-MIT License
+One personal installation works across the local clients below that read `~/.agents/skills/`. On macOS or Linux, run the following once from the skill repository.
 
-Copyright (c) 2026 u1pns
+```sh
+mkdir -p "$HOME/.agents/skills"
+unzip -n dist/dba.zip -d "$HOME/.agents/skills"
+```
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+On Windows, copy the extracted `dba` folder into `%USERPROFILE%\.agents\skills\`. For a repository-only installation, use `.agents/skills/` at the project root instead. The [project installer](#add-it-to-a-project) already places a copy there.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+| Agent | How to use or verify the skill |
+| --- | --- |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | Run `/skills reload`, then `/skills list`. Ask Gemini to use the `dba` skill and review the activation prompt. Gemini also supports `~/.gemini/skills/`. |
+| [OpenAI Codex CLI and IDE](https://developers.openai.com/codex/skills/) | Use `/skills` or type `$` and select `dba`. Try `$dba Review this migration and its rollback.` |
+| [OpenCode](https://opencode.ai/docs/skills/) | Ask OpenCode to load the `dba` skill. Existing installs in `~/.config/opencode/skills/dba/` can stay there. |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | Ask Copilot to use `dba` in an agent session. For repository use, `.github/skills/dba/` is another supported location. |
+| [Cursor](https://cursor.com/docs/context/skills), [Google Antigravity](https://antigravity.google/docs/skills/) and [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations) | Open the workspace and ask the agent to use `dba` with the [example prompt](#check-your-installation). |
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Choose one location per client. For remote sessions, make the skill available in the remote workspace or use that service's upload option. A folder on your laptop may be invisible to a cloud agent.
+
+## Use in an agent or chat
+
+### Claude.ai
+
+1. Open **Plugins → Add → Upload plugin**. If your sidebar shows **Customize**, go to **Customize → Skills → + → Create skill → Upload a skill**.
+2. Select `dist/dba.zip` without extracting it. Check that the uploaded skill is enabled.
+3. Open a new chat and ask Claude to use `dba`. If uploads are missing, check the [Claude skills prerequisites and organization settings](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+
+### Gemini Gems
+
+1. Open [Gemini](https://gemini.google.com/) on the web and choose **Settings → Gems → New Gem**.
+2. Name the Gem **Ultimate DBA** and paste the contents of `dist/instructions.txt` into **Instructions**.
+3. Under **Knowledge → Add files**, upload `dist/knowledge.txt`. Save the Gem and start a chat with it. [Google's Gem setup guide](https://support.google.com/gemini/answer/15146780?hl=en) covers file access and sharing.
+
+### ChatGPT
+
+Choose the option available in your workspace.
+
+- **[ChatGPT Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)** — open **Plugins → Skills → Add → Upload from your computer**. Select `dist/dba.zip` and wait for the scan to finish. In a new chat, type `@` and select the DBA skill.
+- **[ChatGPT Project](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)** — create or open a project. Under **… → Project settings → Instructions**, paste the contents of `dist/instructions.txt`. Add `dist/knowledge.txt` to the project sources. Start a chat **inside that project**. This works as an alternative when the Skills tab is unavailable.
+
+### Other agents
+
+For an agent that supports [Agent Skills](https://agentskills.io/specification), place the complete extracted `dba/` folder in its documented skills directory. If the agent only supports custom instructions and attachments, paste `instructions.txt` and attach `knowledge.txt`. Chat-only setups can generate SQL and explain verification steps. Executing scripts requires a suitable environment and authorization.
+
+## Add it to a project
+
+Use this option to apply database review rules to feature work. From the skill repository, replace `/path/to/project` with the path to an existing project. The first command previews the changes. Run the second after reviewing the list. The installer reads directly from the source tree, so you can skip the ZIP build.
+
+```sh
+python3 scripts/install_project.py "/path/to/project"
+python3 scripts/install_project.py "/path/to/project" --apply
+```
+
+The installer copies the runtime to `.agents/skills/dba/` and appends [database rules](assets/project/rules.md) to [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/), [CLAUDE.md](https://code.claude.com/docs/en/memory) and [GEMINI.md](https://geminicli.com/docs/cli/gemini-md/). Existing instructions stay in place. Identical installs are safe to repeat. Review the project diff and commit the new files to share the rules.
+
+**Claude Code** follows the reference in `CLAUDE.md`. The installer does not register a slash command. For `/dba`, follow the [Claude Code setup](#claude-code).
+
+### Enforce performance budgets
+
+The rules cover new features, including API and ORM changes with no SQL diff. They require a correctness test, representative workloads and before/after evidence. To block regressions automatically, integrate the [performance check](references/project-guard.md).
+
+1. Define a reproducible benchmark for affected reads, writes and competing workloads on a disposable fixture. Put the project-specific runner at `.dba/benchmark.sh`. It should emit a [candidate report](assets/project/report.example.json) on stdout.
+2. Measure a known-good revision. Save the reviewed baseline, absolute limits and permitted regression percentages in `.dba/budgets.json` using the [policy format](assets/project/budgets.example.json). Set a metric's tolerance to zero for strict parity.
+3. For GitHub Actions run `python3 scripts/install_project.py "/path/to/project" --apply --github-actions` from this skill repository. Require the `db-performance` status check in [branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). Protect the budgets, harness and workflow with owner review. For other CI systems run these commands from the project root.
+
+```sh
+bash -euo pipefail .dba/benchmark.sh > db-report.json &&
+python3 .agents/skills/dba/scripts/check_performance.py .dba/budgets.json db-report.json
+```
+
+The checker fails on exceeded limits, missing or extra workloads, mismatched contexts, errors, insufficient samples and malformed input. It only covers measured workloads. The installer leaves application-specific benchmarks, real budgets and repository settings to the project. The optional workflow fails if these input files are absent.
+
+## Check your installation
+
+Try this in a new session after selecting the skill, Gem or project.
+
+> Use the dba skill. Design a PostgreSQL 16 schema for customers and orders. Show the relationship diagram, explain one index choice and include rollback SQL. Only draft the change.
+
+Expect a Mermaid ER diagram before the DDL, a reason for the index, rollback steps and a clear indication that the scripts have not been tested. For native skills, also check the client's skill list or activation indicator.
+
+### Troubleshooting and updates
+
+- **Missing files** — run `python3 tools/build.py` from the skill repository. The generated `dist/` directory is excluded from Git.
+- **Skill missing** — check for `skills/dba/SKILL.md` with `references/`, `assets/` and `scripts/` alongside the file. An extra `dba/` directory or a lone `SKILL.md` breaks the layout. Reload the client or start a new session.
+- **Stale or duplicate skill** — the `-n` extraction flag skips existing files. To update, rebuild, extract into a temporary directory, compare with your current copy and replace the complete folder after saving local changes. For a project installer conflict, merge the reported files or rule blocks manually. For a hosted agent, refresh the ZIP or both text files together.
+- **Remove the skill** — disable it in the client or remove only the installed `dba/` folder. For a project installation, also remove only the sections between `<!-- dba:begin -->` and `<!-- dba:end -->` including the markers. Review any optional CI workflow and required status check before retiring them.
+
+## What to ask
+
+| Example request | What the skill produces |
+| --- | --- |
+| “Design a multitenant order service for a flash sale at 8,000 writes/s.” | [Model](references/adv-modeling.md) with Mermaid ER diagram before DDL, cardinality, constraints, capacity, partitioning, [concurrency and caching](references/adv-scaling.md) |
+| “Explain why our orders endpoint regressed. Here are the SQL and plan.” | [Plan analysis](references/adv-performance.md), equivalent rewrite, ranked indexes, write costs and [measurement commands](references/adv-diagnostics.md) |
+| “Review my payment procedure and monthly reporting view.” | [Findings](references/adv-logic.md) with failure examples, corrections, regression tests and a [short lesson](references/teaching.md) |
+| “Move MySQL to PostgreSQL with a two-minute write pause.” | [Conversion ledger](references/adv-migrations.md), snapshot and replay strategy, cutover criteria, reconciliation and failback after new writes |
+| “Backfill a column without losing concurrent updates.” | [Deployment and rollback](references/adv-changes.md) with preflight, bounded batches, verification, conflict checks and explicit loss risks |
+| “Our new endpoint adds two ORM queries per item. Can we ship?” | [Project checks](references/project-guard.md), workload impact, evidence required and release blockers |
+
+The [version guide](references/versions.md) covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, [DynamoDB, MongoDB, Redis and ClickHouse](references/adv-stores.md). The skill checks vendor documentation for the requested release and compatibility settings when available. PostgreSQL 16+ is the drafting default when the engine is unknown. An untested change stays unverified. Availability, timing and rollback guarantees require workload-specific tests.
+
+## Verify the skill
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/build.py
+sh tests/postgres.sh 16
+sh tests/postgres.sh 19
+```
+
+The offline suite checks the installer, package, CI checker, SQLite diagnostics and [streaming export comparison](scripts/compare_exports.py). An integration test demonstrates the gate rejecting four SQL calls in place of one for identical results. The optional Docker test runs the [forward](assets/postgresql/up.sql) and [rollback](assets/postgresql/down.sql) scripts against a disposable PostgreSQL lab with no network or host database. Expected negative cases deliberately trigger SQL errors. The fixture covers 1,100 rows, including 900 eligible changes, a repeat deployment, a missing key, a partial backfill and an intervening write.
+
+The PostgreSQL lab has been exercised on 16 through 19, and SQLite diagnostic SQL on 3.54 and 3.55. Other engine and version guidance is documentation-based. Validate the actual target, drivers, privileges and production-scale workload before rollout.
+
+## License
+
+[MIT](LICENSE) · Copyright (c) 2026 u1pns
