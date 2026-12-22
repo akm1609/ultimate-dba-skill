@@ -13,7 +13,9 @@ from pathlib import Path
 from check_audit import problems
 from check_mongo_plans import verdicts
 from check_mongo_recorded import unexpected
+from check_sql_recorded import wrong_verdicts
 from scripts.check_plans import read, shape_id
+from scripts.record_sql import PostgreSQL, shape_of
 from scripts.install_project import AUDITOR, SKILL, skill_files
 from tools.build import build
 
@@ -404,6 +406,59 @@ class SkillTest(unittest.TestCase):
         run([{**entry, "shape": "orders.(command too long for the profiler)"}], 1)
         self.cli("check_plans.py", policy, candidate, "--accept-existing", code=0)
         self.assertEqual(json.loads(policy.read_text())["allow"], {})
+
+    def test_recorded_sql(self):
+        reports = sorted((ROOT / "tests/fixtures/plans").glob("sql-*.json"))
+        self.assertEqual(len(reports), 4)
+        for path in reports:
+            self.assertNotIn("canary", path.read_text().lower())
+            self.assertEqual(wrong_verdicts(read(path)), [], path.name)
+
+        policy, candidate = self.work / "recorded-sql.json", self.work / "report.json"
+        rules = json.loads((PROJECT / "recorded-sql.example.json").read_text())
+        clean = {"shape": "SELECT ?", "calls": 1, "scan": [], "sort": [], "examined": [[99, 0]], "unread": [], "unjudged": []}
+
+        def run(code, allow=None, **changes):
+            policy.write_text(json.dumps({**rules, "allow": allow or {}}))
+            candidate.write_text(json.dumps({"recorded": {"engine": "mysql", "operations": 1, "shapes": [{**clean, **changes}]}}))
+            return self.cli("check_plans.py", policy, candidate, code=code)
+
+        run(0)
+        self.assertIn("examined 100 rows", run(1, examined=[[100, 0]]).stderr)
+        self.assertIn("reads all of t", run(1, scan=["t"]).stderr)
+        run(1, unread=["gone"])
+        self.assertIn("not checked", run(0, unjudged=["procedure"]).stderr)
+        key = shape_id("SELECT ?")
+        run(0, {key: {"kinds": ["full_scan"], "reason": "3 rows"}}, scan=["t"])
+        run(1, {key: {"kinds": ["full_scan"], "reason": "3 rows"}}, scan=["t"], sort=[[9, 1]])
+        run(2, {key: {"kinds": ["collection_scan"], "reason": "MongoDB kind"}}, scan=["t"])
+        run(1, scan=["t"])
+        self.cli("check_plans.py", policy, candidate, "--accept-existing", code=0)
+        self.assertEqual(json.loads(policy.read_text())["allow"][key]["kinds"], ["full_scan"])
+        policy.write_text((PROJECT / "recorded.example.json").read_text())
+        self.cli("check_plans.py", policy, candidate, code=2)
+
+    def test_sql_shapes_hide_values(self):
+        for engine, sql, shape in (
+            ("postgresql", """SELECT "a1" FROM t1 WHERE x = 'it''s' AND y IN ($1, $2) -- secret""", 'SELECT "a1" FROM t1 WHERE x = ? AND y IN (?)'),
+            ("postgresql", "SELECT E'a\\'b', $q$ secret $q$, 1.5e3;", "SELECT ?, ?, ?"),
+            ("mysql", """SELECT `a1` FROM t WHERE x = "se'cret" AND y = 'a\\'b' # secret""", "SELECT `a1` FROM t WHERE x = ? AND y = ?"),
+            ("mysql", "INSERT INTO t VALUES (1,'a'),\n (2, 'b')", "INSERT INTO t VALUES (?)"),
+        ):
+            self.assertEqual(shape_of(sql, engine), shape)
+
+    def test_garbled_or_partial_sql_log_is_rejected(self):
+        plan = '\t{\n\t  "Query Text": "SELECT 1",\n\t  "Plan": {"Node Type": "Result"}\n\t}'
+        head = "[dba app] LOG:  duration: 0.1 ms  plan:"
+        start, stop = "[dba app] LOG:  dba-record-start x", "[dba app] LOG:  dba-record-stop x"
+        server = PostgreSQL(None)
+        server.settings, server.stop = lambda: server.SETTINGS, lambda: None
+        server.mark, server.catalogs = lambda word: "dba-record-stop x", lambda: {}
+        self.assertEqual(server.report(lambda: "\n".join([start, head, plan, stop])).operations, 0)
+        for lines in ([head, plan, stop], [start, head, "\t{", head, plan, stop], [start, "xx" + head, plan, stop],
+                      [start, head, "\t{ oops", "\t}", stop], [start, head, "\t{", stop]):
+            with self.assertRaisesRegex(ValueError, "incomplete recording"):
+                server.report(lambda: "\n".join(lines))
 
     def test_evals_are_well_formed(self):
         evals = json.loads((ROOT / "evals/evals.json").read_text())

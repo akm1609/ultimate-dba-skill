@@ -17,13 +17,14 @@ def skill_files():
     names = [
         "SKILL.md", "LICENSE", "agents/openai.yaml", AUDITOR,
         "scripts/install_project.py", "scripts/check_performance.py", "scripts/compare_exports.py",
-        "scripts/audit_schema.py", "scripts/check_plans.py",
+        "scripts/audit_schema.py", "scripts/check_plans.py", "scripts/record_sql.py",
         "assets/postgresql/up.sql", "assets/postgresql/down.sql",
         "assets/audit/snapshot_postgresql.sql", "assets/audit/snapshot_mysql.sql",
         "assets/audit/profile_postgresql.sql", "assets/audit/profile_mysql.sql",
         "assets/audit/snapshot_mongodb.js", "assets/audit/profile_mongodb.js",
         "assets/project/explain_mongodb.js", "assets/project/queries.example.js",
         "assets/project/plans.example.json", "assets/project/record_mongodb.js", "assets/project/recorded.example.json",
+        "assets/project/recorded-sql.example.json",
         "assets/project/budgets.example.json", "assets/project/report.example.json",
         "assets/project/rules.md", "assets/project/db-performance.yml",
     ]

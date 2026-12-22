@@ -53,10 +53,45 @@ python3 .agents/skills/dba/scripts/check_plans.py .dba/plans.json plans-report.j
 
 Collection scans, blocking sorts, `$lookup` scans and stages without counters fail unless listed in `allow` as `collection_scan`, `sort`, `lookup_scan` or `unmeasured_stage`. Allow one only with a stated bound, such as a lookup collection that stays under 100 documents. For `$group` queries, results are groups, so set the ratio to the expected documents per group. Plan checks complement the benchmark. They do not cover cache pressure, contention or hot shards.
 
+## Record the SQL queries that tests run
+
+For PostgreSQL and MySQL, [record_sql.py](../scripts/record_sql.py) records every query the test suite sends, in any language or ORM, and `check_plans.py` judges each one. PostgreSQL logs plans through `auto_explain`. MySQL uses the slow log with a zero threshold, then `EXPLAIN`. Use a **disposable server**, never a shared one: recording changes settings for the whole server, so `--disposable` must name every database on it. Everything after `--` is the client command that connects as an administrator.
+
+```sh
+#!/usr/bin/env bash
+# .dba/record-sql.sh for PostgreSQL. Only the report may go to stdout.
+set -euo pipefail
+trap 'docker rm -f dba-record >/dev/null 2>&1 || true' EXIT
+docker run -d --name dba-record -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=test -e POSTGRES_DB=app_test postgres:18 >&2
+until docker exec dba-record psql -h 127.0.0.1 -U postgres -d app_test -c 'SELECT 1' >/dev/null 2>&1; do sleep 1; done
+export DATABASE_URL=postgresql://postgres:test@127.0.0.1:55432/app_test
+npm run migrate >&2
+admin=(docker exec -i dba-record psql -U postgres -d app_test)
+python3 .agents/skills/dba/scripts/record_sql.py start postgresql --disposable app_test -- "${admin[@]}" >&2
+npm test >&2
+python3 .agents/skills/dba/scripts/record_sql.py report postgresql --log-command "docker logs dba-record" -- "${admin[@]}"
+```
+
+For MySQL use `admin=(docker exec -i dba-record mysql -uroot)`, the engine name `mysql` and no log option. Copy the [example policy](../assets/project/recorded-sql.example.json) to `.dba/recorded-sql.json`, then run `check_plans.py .dba/recorded-sql.json REPORT.json`. Allow entries and `--accept-existing` work as for MongoDB. The kinds are:
+
+- `full_scan` — no index fits, so a table is read from start to end. This does **not** depend on fixture size: a table of three rows is judged like a large one. Unfiltered reads such as `SELECT * FROM countries` fail too, so allow the ones that stay small, with a reason. On PostgreSQL it also finds unindexed foreign keys when a parent row is deleted, reported as `foreign key check`.
+- `sort` — a page with `LIMIT` sorts more rows than it returns.
+- `examined` — reads more than `max_rows_per_result` rows for each result, once it reads `ignore_below_rows`. This one needs a skewed fixture with hundreds of matching rows.
+- `unread_plan` — MySQL only: `EXPLAIN` failed, for example because a test dropped the table.
+
+Limits to tell the user:
+
+- It sees only queries the tests run and that finish. Start recording before the application connects, and keep the test database until the report (`--reuse-db`, `--keepdb`), or the report step fails.
+- PostgreSQL tests run with sequential scans disabled. Results stay correct, but plans and timings are not those of production, and tests that rely on row order without `ORDER BY` may change. Never benchmark in the same run.
+- MySQL logs `CALL`, not the statements inside the procedure, which gives a `NOTE`. Statements inside triggers and functions are not logged at all. MySQL also reports no row counts for each step, so an aggregate with a weak index passes. Check these with `EXPLAIN ANALYZE`.
+- The log holds query values. The report does not, but identifiers and SQL text remain.
+- Parallel connections can garble a busy PostgreSQL log. The report step then fails rather than skip a query: start the server with `logging_collector=on` and pass the file with `--log`.
+- `stop` instead of `report` restores the server's default settings after an aborted run. MariaDB is not supported.
+
 ## Make it enforceable
 
 The [GitHub Actions workflow](../assets/project/db-performance.yml) expects a project-owned Bash harness at `.dba/benchmark.sh`. It must create a disposable fixture, run the application benchmark, write **only** the candidate JSON to stdout, send logs to stderr, clean up and exit nonzero on failure. Never use the sample report as the harness. Adapt runner provisioning to the project and calibrate noise on that runner. Keep pull request jobs isolated from live services and secrets. In other CI systems run the same harness and checker and propagate their exit statuses.
 
-The workflow also runs `bash .dba/explain.sh` when `.dba/plans.json` exists, and `bash .dba/record.sh` when `.dba/recorded.json` exists, then checks each report. These project-owned scripts start the fixture and write only the report to stdout. Protect both JSON files with owner review, since deleting one skips its check.
+The workflow also runs `bash .dba/explain.sh` when `.dba/plans.json` exists, `bash .dba/record.sh` when `.dba/recorded.json` exists and `bash .dba/record-sql.sh` when `.dba/recorded-sql.json` exists, then checks each report. These project-owned scripts start the fixture and write only the report to stdout. Protect these JSON files with owner review, since deleting one skips its check.
 
 Require the `db-performance` status check in [branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). Require owner review for changes to the harness, checker, workflow, test coverage and baselines. Review every new path for benchmark coverage. The checker cannot detect a feature the harness never exercises, validate a fabricated report or configure repository settings. A passing check does not prove that all real traffic will meet its latency target. For a deliberate trade-off record the decision and rebaseline in a separately reviewed change. Never bypass a failed check by retrying until a lucky pass.

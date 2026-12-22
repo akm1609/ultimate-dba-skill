@@ -1,0 +1,722 @@
+{
+ "recorded": {
+  "engine": "mysql",
+  "operations": 49,
+  "shapes": [
+   {
+    "shape": "SELECT * FROM customers WHERE id = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE email = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE email IN (?)",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE customer_id = ? ORDER BY id",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      3,
+      3
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE status = ? AND note = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      4,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE tenant = ? ORDER BY total LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE id > ? ORDER BY id LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      3,
+      3
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT id FROM customers WHERE email = ? ORDER BY id LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      8,
+      4
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT o.id, c.name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.id = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT c.name, count(*) FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.email = ? GROUP BY c.name",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers c WHERE c.id = ? AND EXISTS (SELECT ? FROM orders o WHERE o.customer_id = c.id)",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers ORDER BY email DESC LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      7,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT id, note FROM orders WHERE customer_id = ? ORDER BY total LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT id FROM orders WHERE id = ? UNION ALL SELECT id FROM customers WHERE email = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "WITH w AS (SELECT * FROM orders WHERE tenant = ?) SELECT * FROM w WHERE note = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      3,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE id = ? OR email = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM codes LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT max(id) FROM orders",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT EXISTS (SELECT ? FROM orders WHERE status = ?)",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      2,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "UPDATE orders SET total = ? WHERE id = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "DELETE FROM orders WHERE customer_id = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      0,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM events WHERE tenant = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      450,
+      450
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE city = ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE note = ? ORDER BY id LIMIT ?",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      8,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE lower(email) = ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE email LIKE ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      3
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE total = ?",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      8,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      5
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT count(*) FROM orders",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE status = ? OR note = ?",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      8,
+      5
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.note = ?",
+    "calls": 1,
+    "scan": [
+     "o"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      10,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id",
+    "calls": 1,
+    "scan": [
+     "c"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      13,
+      8
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT o.id, d.label FROM orders o JOIN codes d ON d.code = o.note WHERE o.id = ?",
+    "calls": 1,
+    "scan": [
+     "d"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      0,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers c WHERE c.id = ? AND EXISTS (SELECT ? FROM codes d WHERE d.code = c.name)",
+    "calls": 1,
+    "scan": [
+     "d"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      0,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "UPDATE orders SET total = total WHERE note = ?",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      8,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "DELETE FROM customers WHERE city = ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT id FROM orders WHERE id = ? UNION ALL SELECT id FROM customers WHERE city = ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      6,
+      3
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers ORDER BY name LIMIT ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [
+     [
+      5,
+      2
+     ]
+    ],
+    "examined": [
+     [
+      7,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM customers WHERE city = ? ORDER BY email LIMIT ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      3,
+      2
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT status, sum(total) FROM orders GROUP BY status",
+    "calls": 1,
+    "scan": [
+     "orders"
+    ],
+    "sort": [],
+    "examined": [],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM events WHERE tenant = ? AND kind = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      450,
+      9
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM events WHERE tenant = ? ORDER BY id LIMIT ? OFFSET ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      405,
+      5
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM events WHERE tenant = ? ORDER BY amount LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [
+     [
+      450,
+      5
+     ]
+    ],
+    "examined": [
+     [
+      455,
+      5
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT * FROM orders WHERE customer_id = ? ORDER BY total LIMIT ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [
+     [
+      3,
+      1
+     ]
+    ],
+    "examined": [
+     [
+      4,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT count(*) FROM events WHERE tenant = ? AND kind = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "UPDATE events SET amount = amount + ? WHERE tenant = ? AND kind = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      900,
+      9
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "SELECT id FROM customers WHERE email = ?",
+    "calls": 1,
+    "scan": [
+     "customers"
+    ],
+    "sort": [],
+    "examined": [
+     [
+      5,
+      0
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   },
+   {
+    "shape": "DELETE FROM orders WHERE id = ?",
+    "calls": 1,
+    "scan": [],
+    "sort": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ],
+    "unread": [],
+    "unjudged": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "max_rows_per_result": 10,
+  "ignore_below_rows": 100,
+  "allow": {}
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check MongoDB plans against reviewed rules. No database access. Prints no query values.
+"""Check query plans against reviewed rules. No database access. Prints no query values.
 
-Accepts explain output for listed queries (explain_mongodb.js) or a recording of a test run (record_mongodb.js)."""
+Accepts MongoDB explain output for listed queries (explain_mongodb.js), or a recording of a test run from
+record_mongodb.js or, for PostgreSQL and MySQL, record_sql.py."""
 
 import argparse
 import hashlib
@@ -188,8 +189,8 @@ def check(policy, report):
     return failures
 
 
-RECORDED = {"max_docs_per_result", "ignore_below_docs", "allow"}
-KINDS = {"collection_scan", "sort", "lookup_scan", "examined"}
+LIMITS = {"mongodb": ("max_docs_per_result", "ignore_below_docs"), "sql": ("max_rows_per_result", "ignore_below_rows")}
+KINDS = {"mongodb": {"collection_scan", "sort", "lookup_scan", "examined"}, "sql": {"full_scan", "sort", "examined", "unread_plan"}}
 TOO_LONG = "(command too long for the profiler)"
 
 
@@ -197,20 +198,34 @@ def shape_id(shape):
     return hashlib.sha256(shape.encode()).hexdigest()[:10]
 
 
-def recorded_problems(entry, ratio, floor):
+def family(report):
+    engine = report["recorded"].get("engine", "mongodb")
+    require(engine in ("mongodb", "postgresql", "mysql"), f"unknown engine {engine!r}")
+    return "mongodb" if engine == "mongodb" else "sql"
+
+
+def recorded_problems(entry, ratio, floor, kind="mongodb"):
     """Return {kind: text} for one recorded query shape."""
     problems = {}
-    if entry["scan"]:
+    if kind == "sql":
+        if entry["scan"]:
+            problems["full_scan"] = f"no index fits, so it reads all of {', '.join(entry['scan'])}"
+        if entry["sort"]:
+            rows, kept = max(((count(a, "sorted"), count(b, "kept")) for a, b in entry["sort"]), key=lambda x: x[0] - x[1])
+            problems["sort"] = f"sorts {rows} rows to return {kept}"
+        if entry["unread"]:
+            problems["unread_plan"] = f"plan could not be read: {', '.join(entry['unread'])}"
+    elif entry["scan"]:
         problems["collection_scan"] = "full collection scan (COLLSCAN)"
-    if entry["sort"]:
+    if kind == "mongodb" and entry["sort"]:
         problems["sort"] = "in-memory sort"
-    if entry["lookup_scan"]:
+    if kind == "mongodb" and entry["lookup_scan"]:
         problems["lookup_scan"] = f"join without an index on {', '.join(entry['lookup_scan'])}"
     pairs = [(count(d, "examined"), count(r, "results")) for d, r in entry["examined"]]
     wasteful = [(d, r) for d, r in pairs if d >= floor and d > ratio * max(r, 1)]
     if wasteful:
         docs, results = max(wasteful, key=lambda x: x[0] / max(x[1], 1))
-        problems["examined"] = f"examined {docs} documents for {results} results, limit {ratio} per result"
+        problems["examined"] = f"examined {docs} {'rows' if kind == 'sql' else 'documents'} for {results} results, limit {ratio} per result"
     return problems
 
 
@@ -219,8 +234,9 @@ def accept_existing(policy, report):
     require(isinstance(report, dict) and "recorded" in report, "--accept-existing needs a recording")
     check_recorded(policy, report)
     require(not policy["allow"], "allow already has entries: fix the query, or add a reviewed entry by hand")
+    kind = family(report)
     for entry in report["recorded"]["shapes"]:
-        kinds = sorted(recorded_problems(entry, policy["max_docs_per_result"], policy["ignore_below_docs"]))
+        kinds = sorted(recorded_problems(entry, *(policy[k] for k in LIMITS[kind]), kind))
         # Every overlong command on a collection shares one shape, so allowing it would hide new ones.
         if kinds and not entry["shape"].endswith(TOO_LONG):
             policy["allow"][shape_id(entry["shape"])] = {
@@ -230,15 +246,17 @@ def accept_existing(policy, report):
 
 def check_recorded(policy, report):
     """Check every query shape a test run used. Returns failures and notes."""
-    require(isinstance(policy, dict) and set(policy) == RECORDED, f"the recorded policy needs exactly {sorted(RECORDED)}")
-    ratio, floor, allow = (policy[k] for k in ("max_docs_per_result", "ignore_below_docs", "allow"))
-    for key in ("max_docs_per_result", "ignore_below_docs"):
+    kind = family(report)
+    fields = {*LIMITS[kind], "allow"}
+    require(isinstance(policy, dict) and set(policy) == fields, f"the recorded policy needs exactly {sorted(fields)}")
+    ratio, floor, allow = (policy[k] for k in (*LIMITS[kind], "allow"))
+    for key in LIMITS[kind]:
         require(type(policy[key]) in (int, Decimal) and policy[key] >= 0, f"invalid {key}")
     require(isinstance(allow, dict), "allow must map shape IDs to kinds and a reason")
     for key, entry in allow.items():
         require(isinstance(entry, dict) and set(entry) == {"kinds", "reason"}, f"allow {key}: needs exactly kinds and reason")
-        require(isinstance(entry["kinds"], list) and entry["kinds"] and set(entry["kinds"]) <= KINDS,
-                f"allow {key}: kinds accepts {sorted(KINDS)}")
+        require(isinstance(entry["kinds"], list) and entry["kinds"] and set(entry["kinds"]) <= KINDS[kind],
+                f"allow {key}: kinds accepts {sorted(KINDS[kind])}")
         require(isinstance(entry["reason"], str) and entry["reason"].strip(), f"allow {key}: give a reason")
     recorded = report["recorded"]
     shapes = recorded["shapes"]
@@ -247,11 +265,11 @@ def check_recorded(policy, report):
     for entry in shapes:
         key = shape_id(entry["shape"])
         ids.add(key)
-        problems = recorded_problems(entry, ratio, floor)
+        problems = recorded_problems(entry, ratio, floor, kind)
         allowed = allow.get(key, {}).get("kinds", [])
-        failures += [f"[{key}] {entry['shape']}: {text}" for kind, text in problems.items() if kind not in allowed]
-        notes += [f"[{key}] {entry['shape']}: join not checked, {text}" for text in entry.get("unjudged", [])]
-        if set(entry["plans"]) == {"EOF"}:
+        failures += [f"[{key}] {entry['shape']}: {text}" for problem, text in problems.items() if problem not in allowed]
+        notes += [f"[{key}] {entry['shape']}: {'join ' if kind == 'mongodb' else ''}not checked, {text}" for text in entry.get("unjudged", [])]
+        if kind == "mongodb" and set(entry["plans"]) == {"EOF"}:
             notes.append(f"[{key}] {entry['shape']}: collection was missing or the filter matches nothing, so no plan was tested")
     notes += [f"allow {key} matches no recorded query" for key in sorted(set(allow) - ids)]
     return failures, notes

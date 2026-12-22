@@ -129,6 +129,10 @@ python3 .agents/skills/dba/scripts/check_performance.py .dba/budgets.json db-rep
 
 The checker fails on exceeded limits, missing or extra workloads, mismatched contexts, errors, insufficient samples and malformed input. It only covers measured workloads. The installer leaves application-specific benchmarks, real budgets and repository settings to the project. The optional workflow fails if these input files are absent.
 
+### Check every SQL query your tests run
+
+A missing index is invisible on ten rows of test data and slow in production. [record_sql.py](scripts/record_sql.py) records every query your test suite sends to a disposable PostgreSQL or MySQL server, whatever the language or ORM. [check_plans.py](scripts/check_plans.py) then fails queries that no index fits, pages that sort more rows than they return, and queries that read far more rows than they need. The missing index check works on small fixtures too. Follow the [setup](references/project-guard.md#record-the-sql-queries-that-tests-run) and read its limits, mainly for MySQL stored procedures and triggers.
+
 ### Check MongoDB query plans
 
 A query that scans a whole collection is fast on test data and fails in production. [check_plans.py](scripts/check_plans.py) reads `explain` output and fails collection scans, in-memory sorts, unexpected indexes, too many documents examined per result, and queries sent to every shard. It can also record every query your tests run, in any language, so new queries are checked without anyone listing them. It needs no load test. Cache pressure, contention and hot shards still do. Follow the [setup](references/project-guard.md).
@@ -204,11 +208,13 @@ sh tests/postgres.sh 19
 sh tests/audit_postgres.sh 16
 sh tests/audit_mysql.sh 8.4
 sh tests/audit_mongodb.sh 8.0
+sh tests/record_sql.sh postgresql 18
+sh tests/record_sql.sh mysql 8.4
 ```
 
 The offline suite checks the installer, package, CI checker, SQLite diagnostics and [streaming export comparison](scripts/compare_exports.py). An integration test demonstrates the gate rejecting four SQL calls in place of one for identical results. The optional Docker test runs the [forward](assets/postgresql/up.sql) and [rollback](assets/postgresql/down.sql) scripts against a disposable PostgreSQL lab with no network or host database. Expected negative cases deliberately trigger SQL errors. The fixture covers 1,100 rows, including 900 eligible changes, a repeat deployment, a missing key, a partial backfill and an intervening write.
 
-The audit tests load schemas with planted defects into disposable PostgreSQL and MySQL containers with no network. The defects include missing and mistyped keys, an almost exhausted sequence, copied columns, float money and duplicate and invalid indexes. Each test takes a snapshot, runs the profile probes and checks that every planted defect is found and the clean control tables stay clean. PostgreSQL 18 and 19 runs also plant constraints that are not enforced. The audit has been exercised on PostgreSQL 16 through 19 and MySQL 8.4 and 9.7. The MongoDB test runs on a standalone server with access control and on a two-shard cluster. It also proves that no planted field value reaches a snapshot or plan report, and compares plan verdicts for good and bad queries, both listed and recorded. It has been exercised on MongoDB 7.0, 8.0 and 9.0. Behavior evals for the skill itself are in [evals/evals.json](evals/evals.json). Run them with the skill-creator skill.
+The audit tests load schemas with planted defects into disposable PostgreSQL and MySQL containers with no network. The defects include missing and mistyped keys, an almost exhausted sequence, copied columns, float money and duplicate and invalid indexes. Each test takes a snapshot, runs the profile probes and checks that every planted defect is found and the clean control tables stay clean. PostgreSQL 18 and 19 runs also plant constraints that are not enforced. The audit has been exercised on PostgreSQL 16 through 19 and MySQL 8.4 and 9.7. The MongoDB test runs on a standalone server with access control and on a two-shard cluster. It also proves that no planted field value reaches a snapshot or plan report, and compares plan verdicts for good and bad queries, both listed and recorded. It has been exercised on MongoDB 7.0, 8.0 and 9.0. The SQL recording test runs about 50 queries with known verdicts on tables of a few rows. It has been exercised on PostgreSQL 16 through 19 and MySQL 8.0, 8.4 and 9.7. Behavior evals for the skill itself are in [evals/evals.json](evals/evals.json). Run them with the skill-creator skill.
 
 The PostgreSQL lab has been exercised on 16 through 19, and SQLite diagnostic SQL on 3.54 and 3.55. Other engine and version guidance is documentation-based. Validate the actual target, drivers, privileges and production-scale workload before rollout.
 

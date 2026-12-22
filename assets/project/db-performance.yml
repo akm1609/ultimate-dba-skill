@@ -26,3 +26,9 @@ jobs:
       - name: Check the recorded queries
         if: hashFiles('.dba/recorded.json') != ''
         run: python3 .agents/skills/dba/scripts/check_plans.py .dba/recorded.json "$RUNNER_TEMP/recorded-report.json"
+      - name: Record every SQL query the tests run
+        if: hashFiles('.dba/recorded-sql.json') != ''
+        run: bash -euo pipefail .dba/record-sql.sh > "$RUNNER_TEMP/recorded-sql-report.json"
+      - name: Check the recorded SQL queries
+        if: hashFiles('.dba/recorded-sql.json') != ''
+        run: python3 .agents/skills/dba/scripts/check_plans.py .dba/recorded-sql.json "$RUNNER_TEMP/recorded-sql-report.json"
