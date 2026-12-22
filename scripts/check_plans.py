@@ -205,7 +205,7 @@ def recorded_problems(entry, ratio, floor):
     if entry["sort"]:
         problems["sort"] = "in-memory sort"
     if entry["lookup_scan"]:
-        problems["lookup_scan"] = f"$lookup without an index on {', '.join(entry['lookup_scan'])}"
+        problems["lookup_scan"] = f"join without an index on {', '.join(entry['lookup_scan'])}"
     pairs = [(count(d, "examined"), count(r, "results")) for d, r in entry["examined"]]
     wasteful = [(d, r) for d, r in pairs if d >= floor and d > ratio * max(r, 1)]
     if wasteful:
@@ -250,6 +250,7 @@ def check_recorded(policy, report):
         problems = recorded_problems(entry, ratio, floor)
         allowed = allow.get(key, {}).get("kinds", [])
         failures += [f"[{key}] {entry['shape']}: {text}" for kind, text in problems.items() if kind not in allowed]
+        notes += [f"[{key}] {entry['shape']}: join not checked, {text}" for text in entry.get("unjudged", [])]
         if set(entry["plans"]) == {"EOF"}:
             notes.append(f"[{key}] {entry['shape']}: collection was missing or the filter matches nothing, so no plan was tested")
     notes += [f"allow {key} matches no recorded query" for key in sorted(set(allow) - ids)]

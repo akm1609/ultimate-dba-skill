@@ -31,11 +31,12 @@
 
   const GROUPS = ["$group", "$count", "$sortByCount", "$bucket", "$bucketAuto", "$facet"];
   const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && !v._bsontype && !(v instanceof Date) && !(v instanceof RegExp);
-  // Keep names and operators, replace every value. Outside filters, "$field" paths stay because they define the shape.
+  // Keep names and operators, replace every value. In expressions, "$field" paths stay because they define the shape.
+  const path = (v) => typeof v === "string" && /^\$\$?[A-Za-z_][\w.]*$/.test(v);
   const mask = (v, paths) => {
-    if (Array.isArray(v)) return v.some(plain) ? v.map((x) => mask(x, paths)) : "?";
-    if (plain(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mask(x, paths)]));
-    return paths && typeof v === "string" && /^\$\$?[A-Za-z_][\w.]*$/.test(v) ? v : "?";
+    if (Array.isArray(v)) return v.some((x) => plain(x) || (paths && path(x))) ? v.map((x) => mask(x, paths)) : "?";
+    if (plain(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "$literal" ? "?" : mask(x, paths || k === "$expr")]));
+    return paths && path(v) ? v : "?";
   };
   const directions = (sort) => Object.fromEntries(Object.entries(sort).map(([k, v]) => [k, plain(v) ? mask(v) : Number(v)]));
   const stage = (s) => {
@@ -46,22 +47,63 @@
       const kept = Object.fromEntries(["from", "localField", "foreignField"].filter((k) => k in body).map((k) => [k, body[k]]));
       return { $lookup: Array.isArray(body.pipeline) ? { ...kept, pipeline: body.pipeline.map(stage) } : kept };
     }
+    if (name === "$graphLookup") {
+      const kept = Object.fromEntries(["from", "connectFromField", "connectToField"].map((k) => [k, body[k]]));
+      return { $graphLookup: body.restrictSearchWithMatch ? { ...kept, restrictSearchWithMatch: mask(body.restrictSearchWithMatch) } : kept };
+    }
+    if (name === "$unionWith") {
+      const { coll, pipeline } = plain(body) ? body : { coll: body };
+      return { $unionWith: { ...(coll ? { coll } : {}), ...(pipeline ? { pipeline: pipeline.map(stage) } : {}) } };
+    }
+    if (name === "$facet") return { $facet: Object.fromEntries(Object.entries(body).map(([k, v]) => [k, v.map(stage)])) };
     return { [name]: mask(body, true) };
   };
-  const lookups = (pipeline) => pipeline.flatMap((s) => {
-    const inner = Object.values(s).flatMap((b) => (plain(b) ? Object.values(b) : [])).filter((x) => Array.isArray(x) && x.some(plain));
-    return (s.$lookup ? [s.$lookup] : []).concat(inner.flatMap(lookups));
-  });
-  const joined = new Map();
-  const unindexed = ({ from, foreignField }) => {
-    if (typeof from !== "string" || !foreignField || foreignField === "_id") return false;
-    if (!joined.has(from)) {
-      const real = db.getCollectionInfos({ name: from, type: "collection" }).length;
-      joined.set(from, real ? db.getCollection(from).getIndexes().filter((i) => !i.hidden && !i.partialFilterExpression)
-        .map((i) => Object.keys(i.key)[0]) : null);
+  // Every collection a pipeline joins, at any depth. The profiler names only the outer collection's index, and 7.0 can
+  // leave out the documents a join reads, so each joined collection is judged on its own.
+  const JOINS = ["$lookup", "$graphLookup", "$unionWith", "$facet"];
+  const joins = (pipeline, vars = []) => pipeline.flatMap((s) => {
+    const name = Object.keys(s)[0], body = s[name];
+    if (name === "$facet") return Object.values(body).flatMap((x) => joins(x, vars));
+    if (name === "$graphLookup") return [{ from: body.from, field: body.connectToField }];
+    if (name === "$unionWith") {
+      const { coll, pipeline: inner = [] } = plain(body) ? body : { coll: body };
+      return [{ from: coll, inner, vars: [] }, ...joins(inner)];
     }
-    const leading = joined.get(from);
-    return leading !== null && !leading.includes(foreignField) && !leading.includes("$**");
+    if (name !== "$lookup") return [];
+    const seen = [...vars, ...Object.keys(body.let || {})], inner = body.pipeline || [];
+    return [body.foreignField ? { from: body.from, field: body.foreignField } : { from: body.from, inner, vars: seen }, ...joins(inner, seen)];
+  });
+  const scans = (node) => node !== null && typeof node === "object"
+    && (node.stage === "COLLSCAN" || Object.entries(node).some(([k, v]) => k !== "rejectedPlans" && scans(v)));
+  // Plan a joined pipeline without running it. Values from the outer document are unknown, so try stand-ins of each type.
+  const planned = (from, inner, vars) => {
+    const cut = inner.findIndex((s) => JOINS.includes(Object.keys(s)[0]));
+    const pipeline = cut < 0 ? inner : inner.slice(0, cut);
+    for (const value of [1, "x", new Date(), [1], new ObjectId(), null]) {
+      try {
+        return scans(db.runCommand({ explain: { aggregate: from, pipeline, cursor: {}, let: Object.fromEntries(vars.map((v) => [v, value])) },
+          verbosity: "queryPlanner" })) ? "scan" : "ok";
+      } catch (error) { /* a stand-in of the wrong type */ }
+    }
+    return "unknown";
+  };
+  const collections = new Map(db.getCollectionInfos().map((c) => [c.name, c.type]));
+  const leading = new Map(), judged = new Map();
+  const judge = ({ from, field, inner, vars }) => {
+    if (typeof from !== "string" || field === "_id") return {}; // $documents has no collection
+    if (!collections.has(from)) return { unjudged: `${from} did not exist when the report was made` };
+    if (field && collections.get(from) === "collection") {
+      if (!leading.has(from)) {
+        leading.set(from, db.getCollection(from).getIndexes().filter((i) => !i.hidden && !i.partialFilterExpression).map((i) => Object.keys(i.key)[0]));
+      }
+      return leading.get(from).some((k) => k === field || k === "$**") ? {} : { scan: `${from}.${field}` };
+    }
+    // Taking the first few documents without a filter is not a scan.
+    if (!field && inner.length && "$limit" in inner[0]) return {};
+    const pipeline = field ? [{ $match: { [field]: 1 } }] : inner, key = EJSON.stringify([from, pipeline, vars || []]);
+    if (!judged.has(key)) judged.set(key, planned(from, pipeline, vars || []));
+    const verdict = judged.get(key), label = field ? `${from}.${field}` : `${from} (joined pipeline)`;
+    return verdict === "ok" ? {} : { scan: verdict === "scan" ? label : `${label}, whose plan could not be read` };
   };
 
   const shapes = new Map();
@@ -83,7 +125,7 @@
         : `${kind} ${JSON.stringify(mask(filter))}${c.key && kind === "distinct" ? ` key ${c.key}` : ""}`
           + (c.sort ? ` sort ${JSON.stringify(directions(c.sort))}` : "");
     const id = `${ns}.${shape}`;
-    const seen = shapes.get(id) || { shape: id, calls: 0, plans: [], scan: false, sort: false, lookup_scan: [], examined: [] };
+    const seen = shapes.get(id) || { shape: id, calls: 0, plans: [], scan: false, sort: false, lookup_scan: [], unjudged: [], examined: [] };
     shapes.set(id, seen);
     if (p.op !== "getmore") seen.calls += 1;
     if (!seen.plans.includes(p.planSummary)) seen.plans.push(p.planSummary);
@@ -92,7 +134,12 @@
     if (/COLLSCAN/.test(p.planSummary) && !first) seen.scan = true;
     // A sort on computed groups cannot use an index.
     if (p.hasSortStage && (group < 0 || sorted >= 0 && sorted < group)) seen.sort = true;
-    seen.lookup_scan = [...new Set(lookups(pipeline).filter(unindexed).map((l) => `${l.from}.${l.foreignField}`))];
+    if (p.op !== "getmore") {
+      for (const { scan, unjudged } of joins(pipeline).map(judge)) {
+        if (scan && !seen.lookup_scan.includes(scan)) seen.lookup_scan.push(scan);
+        if (unjudged && !seen.unjudged.includes(unjudged)) seen.unjudged.push(unjudged);
+      }
+    }
     const results = p.op === "update" || kind === "findAndModify" ? p.nMatched : p.op === "remove" ? p.ndeleted
       : ["count", "distinct"].includes(kind) || group >= 0 ? undefined : p.nreturned;
     if (results !== undefined) {

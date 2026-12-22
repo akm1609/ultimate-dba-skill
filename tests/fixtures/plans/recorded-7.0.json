@@ -1,6 +1,6 @@
 {
  "recorded": {
-  "operations": 29,
+  "operations": 42,
   "shapes": [
    {
     "shape": "orders.find {\"t\":\"?\",\"s\":\"?\"} sort {\"at\":-1}",
@@ -11,6 +11,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       5,
@@ -31,6 +32,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       50,
@@ -51,6 +53,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       1,
@@ -67,6 +70,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       1,
@@ -83,6 +87,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       40,
@@ -99,6 +104,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       40,
@@ -115,6 +121,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": []
    },
    {
@@ -126,6 +133,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": []
    },
    {
@@ -137,6 +145,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       1,
@@ -153,6 +162,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       101,
@@ -173,10 +183,132 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       0,
       0
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$graphLookup\":{\"from\":\"customers\",\"connectFromField\":\"code\",\"connectToField\":\"ref\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      5,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":[\"$ref\",\"$$k\"]}}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      10,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$unionWith\":{\"coll\":\"customers\",\"pipeline\":[{\"$match\":{\"ref\":\"?\"}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      6,
+      6
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$unionWith\":{\"coll\":\"customers\",\"pipeline\":[{\"$limit\":\"?\"}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      7,
+      7
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"active\",\"localField\":\"c\",\"foreignField\":\"ref\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      10,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$and\":[{\"$eq\":[\"$ref\",\"$$k\"]},{\"$ne\":[\"$at\",{\"$dateAdd\":{\"startDate\":\"$$d\",\"unit\":\"?\",\"amount\":\"?\"}}]}]}}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [],
+    "examined": [
+     [
+      10,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"absent\",\"localField\":\"c\",\"foreignField\":\"z\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "unjudged": [
+     "absent did not exist when the report was made"
+    ],
+    "examined": [
+     [
+      5,
+      5
      ]
     ]
    },
@@ -189,6 +321,7 @@
     "scan": true,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       4000,
@@ -205,6 +338,7 @@
     "scan": false,
     "sort": true,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       200,
@@ -227,6 +361,7 @@
     "lookup_scan": [
      "customers.code"
     ],
+    "unjudged": [],
     "examined": [
      [
       2020,
@@ -235,18 +370,130 @@
     ]
    },
    {
-    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":\"?\"}}}]}}]",
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":[\"$code\",\"$$k\"]}}}]}}]",
     "calls": 1,
     "plans": [
      "IXSCAN { t: 1, s: 1, at: -1 }"
     ],
     "scan": false,
     "sort": false,
-    "lookup_scan": [],
+    "lookup_scan": [
+     "customers (joined pipeline)"
+    ],
+    "unjudged": [],
     "examined": [
      [
       2020,
       20
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$graphLookup\":{\"from\":\"customers\",\"connectFromField\":\"code\",\"connectToField\":\"code\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "customers.code"
+    ],
+    "unjudged": [],
+    "examined": [
+     [
+      5,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$unionWith\":{\"coll\":\"customers\",\"pipeline\":[{\"$match\":{\"code\":\"?\"}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "customers (joined pipeline)"
+    ],
+    "unjudged": [],
+    "examined": [
+     [
+      105,
+      6
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$unionWith\":{\"coll\":\"scratch\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "scratch (joined pipeline)"
+    ],
+    "unjudged": [],
+    "examined": [
+     [
+      5,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$facet\":{\"a\":[{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$lt\":[\"$code\",\"$$k\"]}}}]}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "customers (joined pipeline)"
+    ],
+    "unjudged": [],
+    "examined": []
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"active\",\"localField\":\"c\",\"foreignField\":\"code\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "active.code"
+    ],
+    "unjudged": [],
+    "examined": [
+     [
+      505,
+      5
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":[\"$ref\",\"$$k\"]}}},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$gt\":[\"$code\",\"$$k\"]}}}]}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "customers (joined pipeline)"
+    ],
+    "unjudged": [],
+    "examined": [
+     [
+      510,
+      5
      ]
     ]
    },
@@ -259,6 +506,7 @@
     "scan": false,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       200,
@@ -275,6 +523,7 @@
     "scan": true,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": [
      [
       4000,
@@ -291,6 +540,7 @@
     "scan": true,
     "sort": false,
     "lookup_scan": [],
+    "unjudged": [],
     "examined": []
    }
   ]
