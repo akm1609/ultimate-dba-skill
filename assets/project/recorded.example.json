@@ -1,0 +1,5 @@
+{
+  "max_docs_per_result": 10,
+  "ignore_below_docs": 100,
+  "allow": {}
+}

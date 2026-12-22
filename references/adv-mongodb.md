@@ -62,7 +62,7 @@ Slow query log lines carry the same counters for real traffic. Rank shapes by to
 ## Audit and gate
 
 - **Existing database** — take the [snapshot](../assets/audit/snapshot_mongodb.js) and follow the [audit](adv-audit.md). It samples documents, so confirm rare types and maximum sizes with the [probes](../assets/audit/profile_mongodb.js).
-- **Every pull request** — list hot queries in `.dba/queries.js` ([example](../assets/project/queries.example.js)) and their rules in `.dba/plans.json` ([example](../assets/project/plans.example.json)). The [runner](../assets/project/explain_mongodb.js) and [check_plans.py](../scripts/check_plans.py) fail scans, blocking sorts, wrong indexes, wasteful ratios and queries sent to every shard. See [project guard](project-guard.md).
+- **Every pull request** — [record](../assets/project/record_mongodb.js) every query the test suite runs and check them all, so nobody has to maintain a list. Then list hot queries in `.dba/queries.js` ([example](../assets/project/queries.example.js)) and their rules in `.dba/plans.json` ([example](../assets/project/plans.example.json)). The [runner](../assets/project/explain_mongodb.js) and [check_plans.py](../scripts/check_plans.py) fail scans, blocking sorts, wrong indexes, wasteful ratios and queries sent to every shard. See [project guard](project-guard.md).
 
 Plan checks work on a small fixture because the planner uses an eligible index even on a small collection. That does not hold for the *choice between* two eligible indexes, which depends on the data. Keep the fixture's skew realistic and pin the expected index name.
 

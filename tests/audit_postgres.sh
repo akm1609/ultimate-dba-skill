@@ -28,6 +28,12 @@ run_sql -f /fixtures/planted_postgresql.sql >/dev/null
 if run_sql -c 'CREATE UNIQUE INDEX CONCURRENTLY events_kind_key ON shop.events (kind)' 2>/dev/null; then
   echo 'Expected the concurrent unique build to fail' >&2; exit 1
 fi
+# Unenforced constraints exist from version 18.
+if [ "$(run_sql -Atc 'SHOW server_version_num')" -ge 180000 ]; then
+  run_sql -c 'CREATE TABLE shop.refunds (id bigint PRIMARY KEY, order_id bigint NOT NULL
+    CONSTRAINT refunds_order_fk REFERENCES shop.orders (id) NOT ENFORCED,
+    amount numeric(12,2) NOT NULL CONSTRAINT refunds_amount_check CHECK (amount > 0) NOT ENFORCED)'
+fi
 run_sql -c 'ANALYZE' >/dev/null
 
 # Profile templates must run once placeholders are filled, and return counts only.
@@ -46,5 +52,12 @@ LAB
 
 python3 -I scripts/audit_schema.py findings "$work/snapshot.json" --format json > "$work/findings.json"
 python3 -I tests/check_audit.py postgresql "$work/findings.json"
+if [ "$major" -ge 18 ]; then
+  for name in refunds_order_fk refunds_amount_check; do
+    grep -A1 '"rule": "constraint-not-enforced"' "$work/findings.json" | grep -q "$name" ||
+      { echo "Unenforced constraint $name was not reported" >&2; exit 1; }
+  done
+  if grep '"object": "shop.refunds' "$work/findings.json" | grep -q 'fk-not-validated'; then exit 1; fi
+fi
 if [ -n "$out" ]; then cp "$work/snapshot.json" "$out"; fi
 echo "PostgreSQL $major audit snapshot, linter and profile templates passed."

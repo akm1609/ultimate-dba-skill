@@ -100,6 +100,8 @@ SELECT json_build_object(
             'on_update', CASE con.confupdtype WHEN 'a' THEN 'no action' WHEN 'r' THEN 'restrict'
                 WHEN 'c' THEN 'cascade' WHEN 'n' THEN 'set null' WHEN 'd' THEN 'set default' END,
             'validated', con.convalidated,
+            -- NOT ENFORCED exists from version 18. Older servers have no such column.
+            'enforced', COALESCE((to_jsonb(con) ->> 'conenforced')::boolean, true),
             'definition', pg_get_constraintdef(con.oid)
         ) ORDER BY r.schema_name, r.relname, con.conname)
         FROM rel AS r

@@ -6,6 +6,8 @@ Estimates are a starting point. Actual plans can execute SQL and functions. Veri
 
 ## PostgreSQL 16+
 
+On 19 also use the new lock, autovacuum and I/O views in the [PostgreSQL 19 guide](adv-postgresql19.md).
+
 ```sql
 SELECT version();
 SELECT schemaname, relname, n_live_tup, n_dead_tup, last_autovacuum,

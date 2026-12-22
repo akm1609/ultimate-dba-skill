@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Check MongoDB explain output against reviewed plan rules. No database access. Prints no query values."""
+"""Check MongoDB plans against reviewed rules. No database access. Prints no query values.
+
+Accepts explain output for listed queries (explain_mongodb.js) or a recording of a test run (record_mongodb.js)."""
 
 import argparse
+import hashlib
 import json
 import sys
 from decimal import Decimal
@@ -185,21 +188,105 @@ def check(policy, report):
     return failures
 
 
+RECORDED = {"max_docs_per_result", "ignore_below_docs", "allow"}
+KINDS = {"collection_scan", "sort", "lookup_scan", "examined"}
+TOO_LONG = "(command too long for the profiler)"
+
+
+def shape_id(shape):
+    return hashlib.sha256(shape.encode()).hexdigest()[:10]
+
+
+def recorded_problems(entry, ratio, floor):
+    """Return {kind: text} for one recorded query shape."""
+    problems = {}
+    if entry["scan"]:
+        problems["collection_scan"] = "full collection scan (COLLSCAN)"
+    if entry["sort"]:
+        problems["sort"] = "in-memory sort"
+    if entry["lookup_scan"]:
+        problems["lookup_scan"] = f"join without an index on {', '.join(entry['lookup_scan'])}"
+    pairs = [(count(d, "examined"), count(r, "results")) for d, r in entry["examined"]]
+    wasteful = [(d, r) for d, r in pairs if d >= floor and d > ratio * max(r, 1)]
+    if wasteful:
+        docs, results = max(wasteful, key=lambda x: x[0] / max(x[1], 1))
+        problems["examined"] = f"examined {docs} documents for {results} results, limit {ratio} per result"
+    return problems
+
+
+def accept_existing(policy, report):
+    """Fill an empty allow list with today's failures, so that only new ones block."""
+    require(isinstance(report, dict) and "recorded" in report, "--accept-existing needs a recording")
+    check_recorded(policy, report)
+    require(not policy["allow"], "allow already has entries: fix the query, or add a reviewed entry by hand")
+    for entry in report["recorded"]["shapes"]:
+        kinds = sorted(recorded_problems(entry, policy["max_docs_per_result"], policy["ignore_below_docs"]))
+        # Every overlong command on a collection shares one shape, so allowing it would hide new ones.
+        if kinds and not entry["shape"].endswith(TOO_LONG):
+            policy["allow"][shape_id(entry["shape"])] = {
+                "kinds": kinds, "reason": f"existed before this check, not reviewed: {entry['shape']}"}
+    return policy
+
+
+def check_recorded(policy, report):
+    """Check every query shape a test run used. Returns failures and notes."""
+    require(isinstance(policy, dict) and set(policy) == RECORDED, f"the recorded policy needs exactly {sorted(RECORDED)}")
+    ratio, floor, allow = (policy[k] for k in ("max_docs_per_result", "ignore_below_docs", "allow"))
+    for key in ("max_docs_per_result", "ignore_below_docs"):
+        require(type(policy[key]) in (int, Decimal) and policy[key] >= 0, f"invalid {key}")
+    require(isinstance(allow, dict), "allow must map shape IDs to kinds and a reason")
+    for key, entry in allow.items():
+        require(isinstance(entry, dict) and set(entry) == {"kinds", "reason"}, f"allow {key}: needs exactly kinds and reason")
+        require(isinstance(entry["kinds"], list) and entry["kinds"] and set(entry["kinds"]) <= KINDS,
+                f"allow {key}: kinds accepts {sorted(KINDS)}")
+        require(isinstance(entry["reason"], str) and entry["reason"].strip(), f"allow {key}: give a reason")
+    recorded = report["recorded"]
+    shapes = recorded["shapes"]
+    require(set(report) == {"recorded"} and isinstance(shapes, list) and shapes, "the recording holds no queries")
+    failures, notes, ids = [], [], set()
+    for entry in shapes:
+        key = shape_id(entry["shape"])
+        ids.add(key)
+        problems = recorded_problems(entry, ratio, floor)
+        allowed = allow.get(key, {}).get("kinds", [])
+        failures += [f"[{key}] {entry['shape']}: {text}" for kind, text in problems.items() if kind not in allowed]
+        notes += [f"[{key}] {entry['shape']}: join not checked, {text}" for text in entry.get("unjudged", [])]
+        if set(entry["plans"]) == {"EOF"}:
+            notes.append(f"[{key}] {entry['shape']}: collection was missing or the filter matches nothing, so no plan was tested")
+    notes += [f"allow {key} matches no recorded query" for key in sorted(set(allow) - ids)]
+    return failures, notes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("policy", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--accept-existing", action="store_true",
+                        help="once, by hand, never in CI: write a recording's current failures into the policy's empty allow list")
     args = parser.parse_args()
     try:
-        failures = check(read(args.policy), read(args.report))
-    except (ValueError, OSError, ArithmeticError, RecursionError) as error:
+        policy, report = read(args.policy), read(args.report)
+        if args.accept_existing:
+            accepted = accept_existing(policy, report)
+            args.policy.write_text(json.dumps(accepted, indent=2, default=float) + "\n", encoding="utf-8")
+            print(f"Accepted {len(accepted['allow'])} existing query shapes in {args.policy}. Review each one.")
+            return 0
+        if isinstance(report, dict) and "recorded" in report:
+            failures, notes = check_recorded(policy, report)
+            passed = f"PASS: {len(report['recorded']['shapes'])} recorded query shapes follow the rules"
+        else:
+            failures, notes = check(policy, report), []
+            passed = "PASS: all supplied plans follow their rules"
+    except (ValueError, OSError, ArithmeticError, RecursionError, KeyError, TypeError, AttributeError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 2
+    for note in notes:
+        print(f"NOTE: {note}", file=sys.stderr)
     for failure in failures:
         print(f"FAIL: {failure}", file=sys.stderr)
     if failures:
         return 1
-    print("PASS: all supplied plans follow their rules")
+    print(passed)
     return 0
 
 

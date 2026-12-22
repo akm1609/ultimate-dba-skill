@@ -12,6 +12,8 @@ from pathlib import Path
 
 from check_audit import problems
 from check_mongo_plans import verdicts
+from check_mongo_recorded import unexpected
+from scripts.check_plans import read, shape_id
 from scripts.install_project import AUDITOR, SKILL, skill_files
 from tools.build import build
 
@@ -345,6 +347,63 @@ class SkillTest(unittest.TestCase):
         self.plans(2, edit=lambda p: p["executionStats"].update(executionSuccess=False))
         self.plans(2, edit=lambda p: p["queryPlanner"].update(winningPlan={"stage": "NEW_STAGE"}))
         self.plans(0, edit=lambda p: p["executionStats"].update(totalDocsExamined={"$numberLong": "50"}))
+
+    def test_unenforced_constraints_do_not_suggest_validate(self):
+        snapshot = json.loads((ROOT / "tests/fixtures/audit/snapshot_postgresql.json").read_text())
+        for con in snapshot["constraints"]:
+            if con["name"] in ("order_items_product_fk", "order_items_quantity_check"):
+                con.update(enforced=False, validated=False)
+        path = self.work / "unenforced.json"
+        path.write_text(json.dumps(snapshot))
+        found = [(f["rule"], f["object"]) for f in
+                 json.loads(self.cli("audit_schema.py", "findings", path, "--format", "json", code=0).stdout)["findings"]]
+        self.assertIn(("constraint-not-enforced", "shop.order_items.order_items_product_fk"), found)
+        self.assertIn(("constraint-not-enforced", "shop.order_items.order_items_quantity_check"), found)
+        self.assertNotIn("fk-not-validated", [rule for rule, _ in found])
+
+    def test_recorded_queries(self):
+        reports = sorted((ROOT / "tests/fixtures/plans").glob("recorded-*.json"))
+        self.assertEqual(len(reports), 3)
+        for path in reports:
+            self.assertNotIn("CANARY", path.read_text())
+            self.assertEqual(unexpected(read(path)), ([], []), path.name)
+
+        report, policy = json.loads(reports[1].read_text()), self.work / "recorded.json"
+        entry = next(s for s in report["recorded"]["shapes"] if s["shape"].startswith("orders.count"))
+        good = next(s for s in report["recorded"]["shapes"] if s["shape"].startswith("orders.countDocuments")
+                    or s["shape"].startswith('orders.find {"t":"?","s":"?"}'))
+        rules = {"max_docs_per_result": 10, "ignore_below_docs": 100, "allow": {}}
+        candidate = self.work / "recorded-report.json"
+
+        def run(shapes, code, **changes):
+            policy.write_text(json.dumps({**rules, **changes}))
+            candidate.write_text(json.dumps({"recorded": {"operations": 1, "shapes": shapes}}))
+            return self.cli("check_plans.py", policy, candidate, code=code)
+
+        run([good], 0)
+        allowed = {shape_id(entry["shape"]): {"kinds": ["collection_scan"], "reason": "250 rows"}}
+        self.assertIn(shape_id(entry["shape"]), run([entry], 1).stderr)
+        run([entry], 0, allow=allowed)
+        self.assertIn("matches no recorded query", run([good], 0, allow=allowed).stderr)
+        run([entry], 2, allow={shape_id(entry["shape"]): {"kinds": ["collection_scan"], "reason": " "}})
+        run([], 2)
+        run([{"shape": "x"}], 2)
+        policy.write_text(json.dumps({"context": "c", "queries": {}}))
+        self.cli("check_plans.py", policy, candidate, code=2)
+
+        # Existing failures are accepted once. New ones, overlong commands and a filled list are not.
+        run([good, entry], 1)
+        self.cli("check_plans.py", policy, candidate, "--accept-existing", code=0)
+        accepted = json.loads(policy.read_text())["allow"]
+        self.assertEqual(set(accepted), {shape_id(entry["shape"])})
+        run([good, entry], 0, allow=accepted)
+        run([{**entry, "shape": "orders.find {\"other\":\"?\"}"}], 1, allow=accepted)
+        run([entry], 1, allow={})
+        self.cli("check_plans.py", policy, candidate, "--accept-existing", code=0)
+        self.cli("check_plans.py", policy, candidate, "--accept-existing", code=2)
+        run([{**entry, "shape": "orders.(command too long for the profiler)"}], 1)
+        self.cli("check_plans.py", policy, candidate, "--accept-existing", code=0)
+        self.assertEqual(json.loads(policy.read_text())["allow"], {})
 
     def test_evals_are_well_formed(self):
         evals = json.loads((ROOT / "evals/evals.json").read_text())

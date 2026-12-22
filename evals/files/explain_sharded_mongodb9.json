@@ -1,0 +1,263 @@
+{
+ "server": "MongoDB 9.0, 2 shards, orders sharded by {tenantId: \"hashed\"}",
+ "note": "explain(\"executionStats\"), query values removed",
+ "plans": {
+  "order_history_with_customer": {
+   "mergeType": "specificShard",
+   "mergeShardId": "s2",
+   "splitPipeline": {
+    "shardsPart": [
+     {
+      "$match": {}
+     }
+    ],
+    "mergerPart": [
+     {
+      "$mergeCursors": {}
+     },
+     {
+      "$lookup": {}
+     }
+    ]
+   },
+   "shards": {
+    "s1": {
+     "explainVersion": "1",
+     "queryPlanner": {
+      "namespace": "plans.orders",
+      "indexFilterSet": false,
+      "queryHash": "86F50691",
+      "planCacheShapeHash": "86F50691",
+      "planCacheKey": "5F76A1D1",
+      "optimizationTimeMillis": 0,
+      "optimizationTimeMicros": 253,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+       "isCached": false,
+       "stage": "FETCH",
+       "nss": "plans.orders",
+       "inputStage": {
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nss": "plans.orders",
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       }
+      }
+     },
+     "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 20,
+      "executionTimeMillis": 0,
+      "executionTimeMicros": 443,
+      "totalKeysExamined": 20,
+      "totalDocsExamined": 20,
+      "executionStages": {
+       "isCached": false,
+       "stage": "FETCH",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 22,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 1,
+       "restoreState": 1,
+       "isEOF": 1,
+       "nss": "plans.orders",
+       "docsExamined": 20,
+       "alreadyHasObj": 0,
+       "inputStage": {
+        "stage": "SHARDING_FILTER",
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "works": 21,
+        "advanced": 20,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "works": 21,
+         "advanced": 20,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "nss": "plans.orders",
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "keysExamined": 20,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0,
+         "peakTrackedMemBytes": 0
+        }
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "A11D208D38008D1857C56EFBDD7EF1766371ED62AA5F78175A89B95C77914EAF",
+   "ok": 1
+  },
+  "order_by_id": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_WRITE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "optimizationTimeMillis": 0,
+       "optimizationTimeMicros": 54,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": {
+         "_id": 1
+        },
+        "indexName": "_id_"
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "optimizationTimeMillis": 0,
+       "optimizationTimeMicros": 51,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": {
+         "_id": 1
+        },
+        "indexName": "_id_"
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "stage": "SHARD_WRITE",
+     "nReturned": 0,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 1,
+     "totalDocsExamined": 1,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "executionTimeMicros": 115,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": {
+         "_id": 1
+        },
+        "indexName": "_id_",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "keysExamined": 0,
+        "docsExamined": 0,
+        "nWouldModify": 0,
+        "nWouldUpsert": 0,
+        "nWouldDelete": 0
+       }
+      },
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "executionTimeMicros": 146,
+       "totalKeysExamined": 1,
+       "totalDocsExamined": 1,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": {
+         "_id": 1
+        },
+        "indexName": "_id_",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "keysExamined": 1,
+        "docsExamined": 1,
+        "nWouldModify": 1,
+        "nWouldUpsert": 0,
+        "nWouldDelete": 0
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  }
+ }
+}

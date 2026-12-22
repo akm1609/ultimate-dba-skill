@@ -42,6 +42,10 @@ RULES = {
     "fk-not-validated": (
         "The constraint checks new writes only. Existing rows were never verified.",
         "Count orphans (probe 4), repair them, then VALIDATE CONSTRAINT (SHARE UPDATE EXCLUSIVE lock on PostgreSQL)."),
+    "constraint-not-enforced": (
+        "The constraint is declared NOT ENFORCED, so it documents a rule but accepts rows that break it.",
+        "Count violations and repair them, add an enforced copy as NOT VALID, VALIDATE it, then drop the unenforced one. "
+        "VALIDATE CONSTRAINT fails on the unenforced constraint itself."),
     "missing-foreign-key": (
         "The column looks like a reference but nothing enforces it: orphans and type drift go undetected.",
         "Confirm the relationship, count orphans (probe 4), then add the constraint: NOT VALID then VALIDATE "
@@ -364,6 +368,10 @@ def key_checks(s):
         yield finding("medium", "no-foreign-keys", "database",
                       f"{len(s.inferred)} relationships inferred from column names", [])
     for t in s.tables.values():
+        for con in t["constraints"]:
+            if con["kind"] == "c" and con.get("enforced") is not None and not truthy(con.get("enforced")):
+                yield finding("medium", "constraint-not-enforced", f"{t['qname']}.{con['name']}",
+                              "CHECK is NOT ENFORCED", [t["qname"]])
         if not t["pk_cols"]:
             unique = [c for c in t["constraints"] if c["kind"] == "u"
                       and c["columns"] and all(not truthy(t["col"][n].get("nullable")) for n in c["columns"]
@@ -402,7 +410,10 @@ def key_checks(s):
                     yield finding("high" if narrower else "medium", "fk-type-mismatch", obj,
                                   f"{ccol} {c['type']} references {e['parent']}.{pcol} {p['type']}",
                                   [e["child"], e["parent"]])
-        if con.get("validated") is not None and not truthy(con.get("validated")):
+        if con.get("enforced") is not None and not truthy(con.get("enforced")):
+            yield finding("medium", "constraint-not-enforced", f"{e['child']}.{con['name']}",
+                          f"FOREIGN KEY ({', '.join(cols)}) -> {target} is NOT ENFORCED", [e["child"]])
+        elif con.get("validated") is not None and not truthy(con.get("validated")):
             yield finding("medium", "fk-not-validated", f"{e['child']}.{con['name']}",
                           f"({', '.join(cols)}) -> {target} is NOT VALID", [e["child"]])
     for e in s.inferred:
