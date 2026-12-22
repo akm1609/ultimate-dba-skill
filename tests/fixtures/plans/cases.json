@@ -1,0 +1,109 @@
+{
+ "rules": {
+  "by_id": {
+   "index": "_id_",
+   "max_docs_per_result": 1
+  },
+  "covered_count": {
+   "max_docs_per_result": 1
+  },
+  "grouped": {
+   "max_docs_per_result": 70
+  },
+  "delete_stale": {
+   "max_docs_per_result": 1
+  },
+  "update_by_id": {
+   "index": "_id_",
+   "max_docs_per_result": 1
+  },
+  "collection_scan": {
+   "max_docs_per_result": 1000
+  },
+  "scan_delete": {
+   "max_docs_per_result": 1000
+  },
+  "memory_sort": {
+   "max_docs_per_result": 1000
+  },
+  "pipeline_sort": {
+   "max_docs_per_result": 1000
+  },
+  "unselective": {
+   "max_docs_per_result": 2
+  },
+  "lookup_scan": {
+   "max_docs_per_result": 1000000
+  },
+  "no_results": {
+   "max_docs_per_result": 1
+  },
+  "all_shards": {
+   "index": "total_1",
+   "max_docs_per_result": 1
+  }
+ },
+ "standalone": {
+  "collection_scan": [
+   "COLLSCAN"
+  ],
+  "scan_delete": [
+   "COLLSCAN"
+  ],
+  "memory_sort": [
+   "in-memory sort"
+  ],
+  "pipeline_sort": [
+   "in-memory sort"
+  ],
+  "unselective": [
+   "examined"
+  ],
+  "lookup_scan": [
+   "foreign collection"
+  ],
+  "no_results": [
+   "does not exercise"
+  ]
+ },
+ "sharded": {
+  "by_id": [
+   "2 shards"
+  ],
+  "collection_scan": [
+   "COLLSCAN",
+   "2 shards"
+  ],
+  "scan_delete": [
+   "COLLSCAN",
+   "2 shards"
+  ],
+  "memory_sort": [
+   "in-memory sort"
+  ],
+  "pipeline_sort": [
+   "in-memory sort"
+  ],
+  "unselective": [
+   "examined"
+  ],
+  "no_results": [
+   "does not exercise"
+  ],
+  "all_shards": [
+   "2 shards"
+  ],
+  "update_by_id": [
+   "2 shards"
+  ]
+ },
+ "version_dependent": {
+  "order_with_customer": [
+   "no cost for $lookup"
+  ],
+  "lookup_scan": [
+   "no cost for $lookup",
+   "foreign collection"
+  ]
+ }
+}

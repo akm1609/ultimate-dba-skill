@@ -9,7 +9,7 @@ You review one group of tables from a database schema snapshot. You never connec
 
 The caller gives you the dba skill folder, the snapshot path, the group's tables and its boundary tables. If any of these is missing, say so and stop.
 
-1. Read `references/adv-audit.md` in the skill folder for the judgment checklist and severity rules.
+1. Read `references/adv-audit.md` in the skill folder for the judgment checklist and severity rules. For a MongoDB snapshot also read `references/adv-mongodb.md`: tables are collections and columns are field paths from a sample.
 2. Run `python3 <skill>/scripts/audit_schema.py digest <snapshot> --tables <group and boundary tables>`.
 3. Run `python3 <skill>/scripts/audit_schema.py findings <snapshot> --format json --tables <group tables>`.
 4. For each machine finding, confirm it, adjust its severity, or dismiss it with a reason grounded in the digest. Then apply the judgment checklist and add findings the script cannot detect. Use boundary tables as context only and report on them only through relationships with the group.

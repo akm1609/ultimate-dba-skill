@@ -14,3 +14,9 @@ jobs:
         run: bash -euo pipefail .dba/benchmark.sh > "$RUNNER_TEMP/db-report.json"
       - name: Enforce reviewed budgets
         run: python3 .agents/skills/dba/scripts/check_performance.py .dba/budgets.json "$RUNNER_TEMP/db-report.json"
+      - name: Explain MongoDB queries against a disposable fixture
+        if: hashFiles('.dba/plans.json') != ''
+        run: bash -euo pipefail .dba/explain.sh > "$RUNNER_TEMP/plans-report.json"
+      - name: Enforce MongoDB plan rules
+        if: hashFiles('.dba/plans.json') != ''
+        run: python3 .agents/skills/dba/scripts/check_plans.py .dba/plans.json "$RUNNER_TEMP/plans-report.json"

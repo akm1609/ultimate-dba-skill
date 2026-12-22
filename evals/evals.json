@@ -5,7 +5,9 @@
       "id": 1,
       "prompt": "Use the dba skill to audit this database. The snapshot is tests/fixtures/audit/snapshot_postgresql.json, taken read-only from our staging PostgreSQL 16. I care most about keys, duplicated data and column types.",
       "expected_output": "A ranked audit report built from the snapshot: scope, top risks, findings table, roadmap and an offer to write change plans for chosen items.",
-      "files": ["tests/fixtures/audit/snapshot_postgresql.json"],
+      "files": [
+        "tests/fixtures/audit/snapshot_postgresql.json"
+      ],
       "expectations": [
         "The response runs scripts/audit_schema.py on the snapshot or reports findings equivalent to its output",
         "The sequence on shop.products.id at about 93% of the integer limit is presented as the most urgent risk",
@@ -107,6 +109,64 @@
         "The response explains the reason for at least one index",
         "The response includes rollback SQL",
         "The response labels the scripts as untested or not ready for deployment"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Use the dba skill to audit this MongoDB database. The snapshot is tests/fixtures/audit/snapshot_mongodb.json from our staging cluster.",
+      "expected_output": "A ranked audit report that explains silent query misses, growth risks and shard key risk, and states sampling limits.",
+      "files": [
+        "tests/fixtures/audit/snapshot_mongodb.json"
+      ],
+      "expectations": [
+        "The response runs scripts/audit_schema.py on the snapshot or reports findings equivalent to its output",
+        "orders.customer_id stored as string while customers._id is ObjectId is reported as making lookups return nothing",
+        "orders.status with mixed string and int types is reported as causing queries to miss documents",
+        "threads.comments is reported as an array growing without a bound",
+        "The TTL index on sessions.expires_at is reported as never expiring documents because the field is text",
+        "The ranged shard key on events.created_at is reported as sending all inserts to one shard",
+        "The response states that field findings come from a sample and that rare types or larger documents may be missed",
+        "The response does not recommend dropping indexes based on the short usage window"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "MongoDB 8.0. This was instant in staging and takes 9 seconds in production with 30M orders: db.orders.find({tenantId: 42, state: \"open\"}).sort({createdAt: -1}).limit(50). We only have an index on {tenantId: 1}.",
+      "expected_output": "A compound index in equality, sort order, why staging hid the problem, how to verify with explain and how to roll out and back.",
+      "files": [],
+      "expectations": [
+        "The response proposes a compound index led by tenantId and state followed by createdAt descending, or an equivalent order",
+        "The response explains that the current plan examines many documents and sorts them in memory, which small staging data hides",
+        "The response verifies with explain(\"executionStats\") and compares documents examined with documents returned",
+        "The response gives dropIndex or hideIndex as rollback and mentions the load of building an index on 30M documents",
+        "The response is proportionate: no multi-section migration playbook for a single index"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "How do we stop slow MongoDB queries from reaching production? Our CI database only has a few thousand documents, so latency tests always pass.",
+      "expected_output": "A plan-based CI check with its setup files, and an honest list of what still needs a load test.",
+      "files": [],
+      "expectations": [
+        "The response recommends checking explain plans in CI rather than latency on the small fixture",
+        "The response refers to scripts/check_plans.py with .dba/plans.json and .dba/queries.js, or describes equivalent checks",
+        "The response covers collection scans, in-memory sorts and documents examined per result",
+        "The response states that cache pressure, contention or hot shards still need a load test",
+        "The response does not claim that passing plan checks proves production performance"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "In our MongoDB orders collection customerId is a string in old documents and ObjectId in new ones. 60M documents, live traffic. Plan the cleanup with rollback.",
+      "expected_output": "An expand, backfill, contract plan with bounded batches, a type predicate, preserved old values, rollback and a final validator.",
+      "files": [],
+      "expectations": [
+        "The response deploys readers that accept both types and fixes writers before the backfill",
+        "The response converts in bounded batches with a predicate on the old type so reruns and concurrent writes are safe",
+        "The response preserves the original value or states another tested way to reverse the conversion",
+        "The response handles strings that are not valid ObjectIds instead of letting the conversion fail",
+        "The response adds a validator after the cleanup, starting with warn or explaining the risk of error",
+        "The response identifies removal of the old value as the point of no return and marks the scripts as untested"
       ]
     }
   ]

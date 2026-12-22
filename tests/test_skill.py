@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from check_audit import problems
+from check_mongo_plans import verdicts
 from scripts.install_project import AUDITOR, SKILL, skill_files
 from tools.build import build
 
@@ -279,6 +280,71 @@ class SkillTest(unittest.TestCase):
         for engine in ("postgresql", "mysql"):
             data = json.loads((FIXTURES / f"snapshot_{engine}.json").read_text())
             self.assertTrue(all("last_value" not in s for s in data["sequences"]))
+
+    def test_mongodb_audit(self):
+        snapshot = FIXTURES / "snapshot_mongodb.json"
+        self.assertNotIn("CANARY", snapshot.read_text())
+        report = json.loads(self.audit("findings", snapshot, "--format", "json").stdout)
+        missing, clean, _ = problems(report["findings"], "mongodb-sharded")
+        self.assertEqual((missing, clean), ([], []))
+        self.assertIn("sampled documents", self.audit("findings", snapshot).stdout)
+        digest = self.audit("digest", snapshot, "--tables", "orders,events").stdout
+        self.assertIn("customer_id string always set -> shop.customers(_id) inferred", digest)
+        self.assertIn("sharded on (created_at)", digest)
+        # Partial, sparse and collated indexes on the same key are not duplicates. An exact copy is.
+        self.assertFalse([f for f in report["findings"] if f["rule"] == "duplicate-index"])
+        path, data = self.snapshot("mongodb")
+        original = next(i for i in data["indexes"] if i["name"] == "customer_a")
+        data["indexes"].append(dict(original, name="customer_copy"))
+        for index in data["indexes"]:
+            index["stats_since"] = "2026-10-01T00:00:00Z"
+        path.write_text(json.dumps(data))
+        found = json.loads(self.audit("findings", path, "--format", "json").stdout)["findings"]
+        self.assertEqual([f["object"] for f in found if f["rule"] == "duplicate-index"], ["shop.orders.customer_copy"])
+        unused = [f for f in found if f["rule"] == "unused-index"]
+        self.assertEqual({f["severity"] for f in unused}, {"low"})
+        self.assertFalse({"shop.events.created_at_1", "shop.sessions.seen_at_1"} & {f["object"] for f in unused})
+
+    def test_mongodb_hidden_index_does_not_replace_a_visible_one(self):
+        path, data = self.snapshot("mongodb")
+        next(i for i in data["indexes"] if i["name"] == "status_1_placed_date_-1")["visible"] = False
+        path.write_text(json.dumps(data))
+        found = json.loads(self.audit("findings", path, "--format", "json").stdout)["findings"]
+        self.assertFalse([f for f in found if f["rule"] == "redundant-index"])
+
+    def test_plan_verdicts_on_recorded_explains(self):
+        files = sorted((ROOT / "tests/fixtures/plans").glob("mongodb*-*.json"))
+        self.assertEqual(len(files), 6)
+        for file in files:
+            self.assertNotIn("CANARY", file.read_text())
+            topology = "sharded" if "sharded" in file.name else "standalone"
+            self.assertEqual(verdicts(json.loads(file.read_text()), topology), {}, file.name)
+
+    def plans(self, code, rule=None, edit=None, query="tenant_feed"):
+        report = json.loads((ROOT / "tests/fixtures/plans/mongodb-8.0.json").read_text())
+        plan = report["plans"][query]
+        if edit:
+            edit(plan)
+        policy, candidate = self.work / "plans.json", self.work / "plans-report.json"
+        policy.write_text(json.dumps({"context": report["context"], "queries": {
+            query: rule or {"max_docs_per_result": 1}}}))
+        candidate.write_text(json.dumps({"context": report["context"], "plans": {query: plan}}))
+        return self.cli("check_plans.py", policy, candidate, code=code)
+
+    def test_plan_gate_rules_and_evidence(self):
+        self.plans(0)
+        self.assertIn("expected other", self.plans(1, {"max_docs_per_result": 1, "index": "other"}).stderr)
+        self.assertIn("examined", self.plans(1, {"max_docs_per_result": 0}).stderr)
+        self.plans(1, {"max_docs_per_result": 1, "min_results": 51})
+        self.plans(1, {"max_docs_per_result": 1000}, query="collection_scan")
+        self.plans(0, {"max_docs_per_result": 1000, "allow": ["collection_scan"]}, query="collection_scan")
+        for rule in ({"index": "x"}, {"max_docs_per_result": -1}, {"max_docs_per_result": 1, "allow": ["all"]},
+                     {"max_docs_per_result": 1, "typo": 1}, {"max_docs_per_result": 1, "max_shards": 1}):
+            self.plans(2, rule)
+        self.plans(2, edit=lambda p: p.pop("executionStats"))
+        self.plans(2, edit=lambda p: p["executionStats"].update(executionSuccess=False))
+        self.plans(2, edit=lambda p: p["queryPlanner"].update(winningPlan={"stage": "NEW_STAGE"}))
+        self.plans(0, edit=lambda p: p["executionStats"].update(totalDocsExamined={"$numberLong": "50"}))
 
     def test_evals_are_well_formed(self):
         evals = json.loads((ROOT / "evals/evals.json").read_text())

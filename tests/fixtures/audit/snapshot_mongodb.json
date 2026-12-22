@@ -1,0 +1,1600 @@
+{
+ "format": "dba-schema-snapshot/1",
+ "engine": "mongodb",
+ "version": "8.0.40",
+ "captured_at": "2026-12-22T07:28:16Z",
+ "stats_since": null,
+ "in_recovery": false,
+ "sharded": true,
+ "sample_limit": 1000,
+ "tables": [
+  {
+   "schema": "shop",
+   "name": "categories",
+   "kind": "collection",
+   "comment": null,
+   "rows": 50,
+   "bytes": 27216,
+   "avg_doc_bytes": 53,
+   "max_doc_bytes": 55,
+   "sampled": 50,
+   "capped": false,
+   "validator": {
+    "json_schema": true,
+    "level": "strict",
+    "action": "error"
+   },
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "customers",
+   "kind": "collection",
+   "comment": null,
+   "rows": 200,
+   "bytes": 18986,
+   "avg_doc_bytes": 74,
+   "max_doc_bytes": 75,
+   "sampled": 200,
+   "capped": false,
+   "validator": {
+    "json_schema": true,
+    "level": "strict",
+    "action": "error"
+   },
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "events",
+   "kind": "collection",
+   "comment": null,
+   "rows": 100,
+   "bytes": 14092,
+   "avg_doc_bytes": 59,
+   "max_doc_bytes": 59,
+   "sampled": 100,
+   "capped": false,
+   "validator": null,
+   "shard_key": [
+    {
+     "name": "created_at",
+     "hashed": false
+    }
+   ],
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "metrics",
+   "kind": "timeseries",
+   "comment": null,
+   "rows": 0,
+   "bytes": 9076,
+   "avg_doc_bytes": null,
+   "max_doc_bytes": 61,
+   "sampled": 20,
+   "capped": false,
+   "validator": null,
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "orders",
+   "kind": "collection",
+   "comment": null,
+   "rows": 300,
+   "bytes": 230916,
+   "avg_doc_bytes": 210,
+   "max_doc_bytes": 255,
+   "sampled": 300,
+   "capped": false,
+   "validator": null,
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "products",
+   "kind": "collection",
+   "comment": null,
+   "rows": 40,
+   "bytes": 26516,
+   "avg_doc_bytes": 49,
+   "max_doc_bytes": 49,
+   "sampled": 40,
+   "capped": false,
+   "validator": null,
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "scores",
+   "kind": "collection",
+   "comment": null,
+   "rows": 120,
+   "bytes": 17076,
+   "avg_doc_bytes": 108,
+   "max_doc_bytes": 110,
+   "sampled": 120,
+   "capped": false,
+   "validator": null,
+   "shard_key": null,
+   "dynamic_keys": [
+    {
+     "path": "by_user",
+     "distinct": 120
+    },
+    {
+     "path": "by_word",
+     "distinct": 120
+    }
+   ]
+  },
+  {
+   "schema": "shop",
+   "name": "sessions",
+   "kind": "collection",
+   "comment": null,
+   "rows": 30,
+   "bytes": 46916,
+   "avg_doc_bytes": 62,
+   "max_doc_bytes": 62,
+   "sampled": 30,
+   "capped": false,
+   "validator": null,
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "threads",
+   "kind": "collection",
+   "comment": null,
+   "rows": 20,
+   "bytes": 2021153,
+   "avg_doc_bytes": 95323,
+   "max_doc_bytes": 1896927,
+   "sampled": 20,
+   "capped": false,
+   "validator": {
+    "json_schema": true,
+    "level": "strict",
+    "action": "warn"
+   },
+   "shard_key": null,
+   "dynamic_keys": []
+  },
+  {
+   "schema": "shop",
+   "name": "visits",
+   "kind": "collection",
+   "comment": null,
+   "rows": 400,
+   "bytes": 75744,
+   "avg_doc_bytes": 46,
+   "max_doc_bytes": 46,
+   "sampled": 400,
+   "capped": false,
+   "validator": null,
+   "shard_key": [
+    {
+     "name": "tenant_id",
+     "hashed": true
+    }
+   ],
+   "dynamic_keys": []
+  }
+ ],
+ "columns": [
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 50
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 50,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "name",
+   "position": 2,
+   "type": "string",
+   "types": {
+    "string": 50
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 50,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "rank",
+   "position": 3,
+   "type": "double|int",
+   "types": {
+    "double": 25,
+    "int": 25
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 50,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "customers",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 200
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 200,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "customers",
+   "name": "email",
+   "position": 2,
+   "type": "string",
+   "types": {
+    "string": 200
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 200,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "customers",
+   "name": "joined_at",
+   "position": 3,
+   "type": "date",
+   "types": {
+    "date": 200
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 200,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 100
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 100,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "created_at",
+   "position": 2,
+   "type": "date",
+   "types": {
+    "date": 100
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 100,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "kind",
+   "position": 3,
+   "type": "string",
+   "types": {
+    "string": 100
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 100,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "at",
+   "position": 1,
+   "type": "date",
+   "types": {
+    "date": 20
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "host",
+   "position": 2,
+   "type": "string",
+   "types": {
+    "string": 20
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "_id",
+   "position": 3,
+   "type": "objectId",
+   "types": {
+    "objectId": 20
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "load",
+   "position": 4,
+   "type": "int",
+   "types": {
+    "int": 20
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 300
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "customer_id",
+   "position": 2,
+   "type": "string",
+   "types": {
+    "string": 300
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "status",
+   "position": 3,
+   "type": "int|string",
+   "types": {
+    "string": 270,
+    "int": 30
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "total",
+   "position": 4,
+   "type": "decimal|double",
+   "types": {
+    "double": 150,
+    "decimal": 150
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "placed_date",
+   "position": 5,
+   "type": "string",
+   "types": {
+    "string": 300
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "items",
+   "position": 6,
+   "type": "array",
+   "types": {
+    "array": 300
+   },
+   "elements": {
+    "object": 300
+   },
+   "max_elements": 2,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "tags",
+   "position": 7,
+   "type": "array",
+   "types": {
+    "array": 300
+   },
+   "elements": {
+    "string": 300
+   },
+   "max_elements": 1,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "coupon",
+   "position": 8,
+   "type": "string",
+   "types": {
+    "null": 100,
+    "string": 100
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 200,
+   "missing": 100,
+   "nullable": true
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "items.sku",
+   "position": 9,
+   "type": "string",
+   "types": {
+    "string": 300
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "items.category_id",
+   "position": 10,
+   "type": "objectId",
+   "types": {
+    "objectId": 300
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 300,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 40
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 40,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "sizes",
+   "position": 2,
+   "type": "array",
+   "types": {
+    "array": 20
+   },
+   "elements": {
+    "string": 20
+   },
+   "max_elements": 1,
+   "present": 20,
+   "missing": 20,
+   "nullable": true
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "colors",
+   "position": 3,
+   "type": "array",
+   "types": {
+    "array": 20
+   },
+   "elements": {
+    "string": 20
+   },
+   "max_elements": 1,
+   "present": 20,
+   "missing": 20,
+   "nullable": true
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "by_user",
+   "position": 2,
+   "type": "object",
+   "types": {
+    "object": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "by_user.*",
+   "position": 3,
+   "type": "object",
+   "types": {
+    "object": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "by_user.*.points",
+   "position": 4,
+   "type": "int",
+   "types": {
+    "int": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "by_word",
+   "position": 5,
+   "type": "object",
+   "types": {
+    "object": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "by_word.*",
+   "position": 6,
+   "type": "int",
+   "types": {
+    "int": 120
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 120,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 30
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 30,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "expires_at",
+   "position": 2,
+   "type": "string",
+   "types": {
+    "string": 30
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 30,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "seen_at",
+   "position": 3,
+   "type": "date",
+   "types": {
+    "date": 30
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 30,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 20
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "comments",
+   "position": 2,
+   "type": "array",
+   "types": {
+    "array": 20
+   },
+   "elements": {
+    "object": 12057
+   },
+   "max_elements": 12000,
+   "present": 20,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "comments.by",
+   "position": 3,
+   "type": "objectId",
+   "types": {
+    "objectId": 12057
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 12057,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "comments.text",
+   "position": 4,
+   "type": "string",
+   "types": {
+    "string": 12057
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 12057,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "_id",
+   "position": 1,
+   "type": "objectId",
+   "types": {
+    "objectId": 400
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 400,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "tenant_id",
+   "position": 2,
+   "type": "int",
+   "types": {
+    "int": 400
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 400,
+   "missing": 0,
+   "nullable": false
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "seq",
+   "position": 3,
+   "type": "int",
+   "types": {
+    "int": 400
+   },
+   "elements": null,
+   "max_elements": null,
+   "present": 400,
+   "missing": 0,
+   "nullable": false
+  }
+ ],
+ "constraints": [
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "customers",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "_id_",
+   "kind": "p",
+   "columns": [
+    "_id"
+   ]
+  }
+ ],
+ "indexes": [
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:13Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "categories",
+   "name": "name_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "name",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:13Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "customers",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:13Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "events",
+   "name": "created_at_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "created_at",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "metrics",
+   "name": "host_1_at_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "host",
+     "desc": false,
+     "expression": false
+    },
+    {
+     "name": "at",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 1,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:13Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "status_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "status",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:13Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "status_1_placed_date_-1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "status",
+     "desc": false,
+     "expression": false
+    },
+    {
+     "name": "placed_date",
+     "desc": true,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "customer_a",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "customer_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "customer_b",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "customer_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": true,
+   "predicate": "sparse",
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "customer_c",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "customer_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": "en/2",
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "open_a",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "total",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": true,
+   "predicate": "{\"status\":\"?1\"}",
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "open_b",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "total",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": true,
+   "predicate": "{\"status\":\"?2\"}",
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "orders",
+   "name": "coupon_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "coupon",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": false,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "products",
+   "name": "sizes_1_colors_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "sizes",
+     "desc": false,
+     "expression": false
+    },
+    {
+     "name": "colors",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "scores",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "expires_at_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "expires_at",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": 0,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "sessions",
+   "name": "seen_at_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "seen_at",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": 86400,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 20480
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 4096
+  },
+  {
+   "schema": "shop",
+   "table": "threads",
+   "name": "comments.by_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "comments.by",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:14Z",
+   "bytes": 110592
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "_id_",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": true,
+   "primary": true,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 8192
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "tenant_id_hashed",
+   "method": "hashed",
+   "columns": [
+    {
+     "name": "tenant_id",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 8192
+  },
+  {
+   "schema": "shop",
+   "table": "visits",
+   "name": "seq_1",
+   "method": "btree",
+   "columns": [
+    {
+     "name": "seq",
+     "desc": false,
+     "expression": false
+    }
+   ],
+   "include": [],
+   "unique": false,
+   "primary": false,
+   "valid": true,
+   "visible": true,
+   "partial": false,
+   "predicate": null,
+   "collation": null,
+   "ttl_seconds": null,
+   "scans": 0,
+   "stats_since": "2026-12-22T07:28:15Z",
+   "bytes": 40960
+  }
+ ],
+ "sequences": [],
+ "skipped": []
+}
