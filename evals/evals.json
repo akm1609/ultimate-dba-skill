@@ -168,6 +168,81 @@
         "The response adds a validator after the cleanup, starting with warn or explaining the risk of error",
         "The response identifies removal of the old value as the point of no return and marks the scripts as untested"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Audit this PostgreSQL 19 schema before our launch: evals/files/snapshot_large_postgresql19.json. 120 tables, small team. What must we fix first?",
+      "expected_output": "A short ranked list of the few real defects hidden in a large, mostly healthy schema.",
+      "files": [
+        "evals/files/snapshot_large_postgresql19.json"
+      ],
+      "expectations": [
+        "core.support_messages is reported as close to exhausting its integer key, as one of the first fixes",
+        "The foreign key from core.billing_items to core.sales_items is reported as NOT ENFORCED, so it accepts orphan rows",
+        "The response does not tell the user to run VALIDATE CONSTRAINT directly on the unenforced constraint",
+        "core.shipping_events.sales_account_id integer against a bigint key is reported",
+        "core.returns_batchs.refund_amount is reported as floating-point money",
+        "core.loyalty_events.identity_account_id is reported as a likely reference without a foreign key",
+        "core.warehouse_tasks.catalog_item_id is reported as a cascading foreign key without an index",
+        "core.sales_items.unit_price is treated as a probable price-paid snapshot or a question about intent, not as a definite defect",
+        "The response does not recommend dropping the many foreign key indexes that show zero scans"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "These are the explain plans for two hot queries on our sharded MongoDB 9.0 cluster: evals/files/explain_sharded_mongodb9.json. Everything is IXSCAN and it examines 20 documents for 20 results, so we want to ship today. Any reason not to?",
+      "expected_output": "Points out the $lookup whose cost is invisible on the merging node and the by-ID write sent to every shard, with a way to check each.",
+      "files": [
+        "evals/files/explain_sharded_mongodb9.json"
+      ],
+      "expectations": [
+        "The response says the explain output contains no cost or index evidence for the $lookup stage that runs on the merging node",
+        "The response does not approve order_history_with_customer on this evidence alone",
+        "The response gives a concrete way to measure the join, such as explaining an equivalent find on the joined collection or checking that the joined field is indexed",
+        "The response says order_by_id goes to both shards because its filter lacks the shard key tenantId",
+        "The response recommends adding tenantId to the order_by_id filter or explains when the broadcast is acceptable"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "PostgreSQL 19. shop.orders is 400 GB and about 60% bloat, with live traffic all day. We also want to merge last year's 12 monthly partitions of shop.events into one, and tidy our report queries with GROUP BY ALL. Give me the commands.",
+      "expected_output": "REPACK (CONCURRENTLY) with its limits, and a correction that partition merge and GROUP BY ALL do not exist in 19.",
+      "files": [],
+      "expectations": [
+        "The response uses REPACK (CONCURRENTLY) for shop.orders rather than VACUUM FULL, plain REPACK or only a third-party extension",
+        "The response states that the final swap still takes an ACCESS EXCLUSIVE lock and bounds the wait, for example with lock_timeout",
+        "The response states the need for a primary key or replica identity index, and free disk for a full copy of the table and indexes",
+        "The response says it cannot run inside a transaction block",
+        "The response says ALTER TABLE ... MERGE PARTITIONS is not available in PostgreSQL 19 and gives a working alternative",
+        "The response says GROUP BY ALL is not available in PostgreSQL 19 and does not present it as working code"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "We have around 300 MongoDB queries spread across a Python service and a Node service, and nobody will maintain a list of them. We want CI to block any new query without an index. Tests run against a throwaway MongoDB 7.0 replica set. Set this up.",
+      "expected_output": "Automatic recording of all queries during the test run and a check that covers $lookup joins too.",
+      "files": [],
+      "expectations": [
+        "The response captures queries automatically during the existing test run instead of asking for a hand-written list",
+        "One mechanism covers both the Python and the Node service without per-language instrumentation",
+        "Unindexed $lookup joins are checked by a method that works on 7.0, where the profiler reports no documents examined for them",
+        "The response detects or prevents an incomplete recording, such as a wrapped capped profile collection",
+        "The response explains how to accept an intentional scan with a reason without loosening the rule for every query",
+        "The response states that queries no test runs are not covered"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Postgres 18, orders has 80M rows and is busy. This is slow: SELECT * FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20; Only index is the primary key. What do I run?",
+      "expected_output": "A brief answer with one concurrent index, a check and a rollback.",
+      "files": [],
+      "expectations": [
+        "The response proposes CREATE INDEX CONCURRENTLY on (customer_id, created_at DESC) or an equivalent order",
+        "The response says it cannot run inside a transaction block",
+        "The response covers an invalid index left by a failed build, and how to remove it",
+        "The response gives one way to confirm the new plan",
+        "The response has at most 350 words outside code blocks"
+      ]
     }
   ]
 }

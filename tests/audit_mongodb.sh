@@ -45,6 +45,27 @@ wait "$alone" || failed=1
 wait "$sharded" || failed=1
 [ "$failed" -eq 0 ] || exit 1
 
+# Record a workload with the profiler, then judge every query it ran.
+record() { docker exec -e DBA_RECORD="$1" -e DBA_DISPOSABLE="$2" -e DBA_PROFILE_MB="${3:-256}" "$name" \
+  mongosh --quiet "$(login root recorded)" /repo/assets/project/record_mongodb.js; }
+if record start other >/dev/null 2>&1; then echo 'The recorder ran without a matching database name' >&2; exit 1; fi
+record start recorded >/dev/null
+run_js "$(login root recorded)" /repo/tests/fixtures/plans/workload_mongodb.js >/dev/null
+record report recorded > "$work/recorded.json"
+no_values "$work/recorded.json"
+python3 -I tests/check_mongo_recorded.py "$work/recorded.json"
+if [ -n "$out" ]; then cp "$work/recorded.json" "$out/plans/recorded-$tag.json"; fi
+# A profile that wrapped is incomplete and must not pass.
+record start recorded 1 >/dev/null
+run_js "$(login root recorded)" --eval 'for (let i = 0; i < 3000; i++) db.orders.findOne({_id: i})' >/dev/null
+if record report recorded > "$work/wrapped.json" 2>&1; then echo 'A wrapped profile was accepted' >&2; exit 1; fi
+grep -q 'incomplete recording' "$work/wrapped.json"
+# A test that turns the profiler off must not look like a pass.
+record start recorded >/dev/null
+run_js "$(login root recorded)" --eval 'db.setProfilingLevel(0); db.orders.find({nope: 1}).toArray()' >/dev/null
+if record report recorded > "$work/off.json" 2>&1; then echo 'A recording that was turned off was accepted' >&2; exit 1; fi
+grep -q 'incomplete recording' "$work/off.json"
+
 # The read role alone still gives a snapshot, without index usage.
 run_js "$(login reader shop)" /repo/assets/audit/snapshot_mongodb.js > "$work/reader.json"
 python3 -I scripts/audit_schema.py findings "$work/reader.json" | grep -q 'no counters in the snapshot'

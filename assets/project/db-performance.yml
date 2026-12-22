@@ -20,3 +20,9 @@ jobs:
       - name: Enforce MongoDB plan rules
         if: hashFiles('.dba/plans.json') != ''
         run: python3 .agents/skills/dba/scripts/check_plans.py .dba/plans.json "$RUNNER_TEMP/plans-report.json"
+      - name: Record every MongoDB query the tests run
+        if: hashFiles('.dba/recorded.json') != ''
+        run: bash -euo pipefail .dba/record.sh > "$RUNNER_TEMP/recorded-report.json"
+      - name: Check the recorded queries
+        if: hashFiles('.dba/recorded.json') != ''
+        run: python3 .agents/skills/dba/scripts/check_plans.py .dba/recorded.json "$RUNNER_TEMP/recorded-report.json"

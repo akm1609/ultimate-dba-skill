@@ -23,14 +23,14 @@ def skill_files():
         "assets/audit/profile_postgresql.sql", "assets/audit/profile_mysql.sql",
         "assets/audit/snapshot_mongodb.js", "assets/audit/profile_mongodb.js",
         "assets/project/explain_mongodb.js", "assets/project/queries.example.js",
-        "assets/project/plans.example.json",
+        "assets/project/plans.example.json", "assets/project/record_mongodb.js", "assets/project/recorded.example.json",
         "assets/project/budgets.example.json", "assets/project/report.example.json",
         "assets/project/rules.md", "assets/project/db-performance.yml",
     ]
     return [Path(name) for name in names] + [
         Path("references") / (name + ".md") for name in (
             "adv-audit", "adv-changes", "adv-diagnostics", "adv-logic", "adv-migrations", "adv-modeling",
-            "adv-mongodb", "adv-performance", "adv-scaling", "adv-stores", "project-guard", "teaching", "versions")
+            "adv-mongodb", "adv-performance", "adv-postgresql19", "adv-scaling", "adv-stores", "project-guard", "teaching", "versions")
     ]
 
 

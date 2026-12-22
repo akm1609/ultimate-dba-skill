@@ -1,0 +1,298 @@
+{
+ "recorded": {
+  "operations": 29,
+  "shapes": [
+   {
+    "shape": "orders.find {\"t\":\"?\",\"s\":\"?\"} sort {\"at\":-1}",
+    "calls": 2,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      5,
+      5
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "shape": "orders.find {\"t\":{\"$in\":\"?\"}}",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      50,
+      50
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "shape": "orders.find {\"_id\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "IDHACK"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "shape": "orders.find {}",
+    "calls": 1,
+    "plans": [
+     "COLLSCAN"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"localField\":\"c\",\"foreignField\":\"_id\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      40,
+      20
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"localField\":\"c\",\"foreignField\":\"ref\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      40,
+      20
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$group\":{\"_id\":\"$s\",\"n\":{\"$sum\":\"?\"}}},{\"$sort\":{\"n\":-1}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": []
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$group\":{\"_id\":\"?\",\"n\":{\"$sum\":\"?\"}}}]",
+    "calls": 1,
+    "plans": [
+     "COUNT_SCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": []
+   },
+   {
+    "shape": "orders.update {\"_id\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "IDHACK"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "shape": "orders.(command too long for the profiler)",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { _id: 1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      101,
+      101
+     ],
+     [
+      3899,
+      3899
+     ]
+    ]
+   },
+   {
+    "shape": "missing.find {\"a\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "EOF"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "shape": "orders.find {\"note\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "COLLSCAN"
+    ],
+    "scan": true,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      4000,
+      0
+     ]
+    ]
+   },
+   {
+    "shape": "orders.find {\"t\":\"?\"} sort {\"x\":1}",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": true,
+    "lookup_scan": [],
+    "examined": [
+     [
+      200,
+      101
+     ],
+     [
+      0,
+      99
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"localField\":\"c\",\"foreignField\":\"code\"}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [
+     "customers.code"
+    ],
+    "examined": [
+     [
+      2020,
+      20
+     ]
+    ]
+   },
+   {
+    "shape": "orders.aggregate [{\"$match\":{\"t\":\"?\"}},{\"$limit\":\"?\"},{\"$lookup\":{\"from\":\"customers\",\"pipeline\":[{\"$match\":{\"$expr\":{\"$eq\":\"?\"}}}]}}]",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      2020,
+      20
+     ]
+    ]
+   },
+   {
+    "shape": "orders.update {\"t\":\"?\",\"x\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "IXSCAN { t: 1, s: 1, at: -1 }"
+    ],
+    "scan": false,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      200,
+      2
+     ]
+    ]
+   },
+   {
+    "shape": "orders.remove {\"x\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "COLLSCAN"
+    ],
+    "scan": true,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": [
+     [
+      4000,
+      41
+     ]
+    ]
+   },
+   {
+    "shape": "orders.count {\"x\":\"?\"}",
+    "calls": 1,
+    "plans": [
+     "COLLSCAN"
+    ],
+    "scan": true,
+    "sort": false,
+    "lookup_scan": [],
+    "examined": []
+   }
+  ]
+ }
+}

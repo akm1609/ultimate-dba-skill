@@ -31,6 +31,7 @@ Combine guides for multi-part work. Apply [change safety](references/adv-changes
 | Handle contention, flash sales or read scaling | [Concurrency](references/adv-scaling.md) | Isolation, locking, retries, pools, replicas, caching and load test |
 | Model, tune, audit or change MongoDB | [MongoDB](references/adv-mongodb.md) | Type drift, growth limits, explain evidence, plan checks, reversible rollout |
 | Use DynamoDB, Redis or ClickHouse | [Distributed stores](references/adv-stores.md) | Native data model, consistency, performance evidence, migration and recovery constraints |
+| Target or upgrade to PostgreSQL 19 | [PostgreSQL 19](references/adv-postgresql19.md) | Verified syntax, bloat removal, unenforced constraints, upgrade blockers |
 | Move between engines, upgrade or refactor live tables | [Migration](references/adv-migrations.md) | Conversion ledger, transfer, replay, reconciliation, cutover and failback |
 | Critique SQL, routines, views or other objects | [Review](references/adv-logic.md) | Prioritized findings, locations, failure cases, fixes and regression tests |
 | Investigate health, storage, waits or utilization | [Diagnostics](references/adv-diagnostics.md) | Scoped probes, interpretation and next discriminating check |
@@ -47,13 +48,13 @@ For feature work that changes data access, use the project guard. Trace ORM and 
 
 ## Teach while solving
 
-Lead with the useful answer, then explain the most consequential decision in plain language. Match the user's experience, define unfamiliar terms once and connect cause → database behavior → visible effect. Explain **why this works**, **what to avoid and when the alternative wins**, and **how to check it** using the user's example, a tiny counterexample or a plan metric. Avoid unexplained rules.
+Lead with the answer, then explain the most consequential decision in plain language: cause → database behavior → visible effect, and how to check it with the user's example. Define unfamiliar terms once.
 
-Include one short, accurate **Did you know?** when it reinforces the lesson. Tie it to the engine and version where relevant. Use the [teaching examples](references/teaching.md) for deeper explanations or relevant facts. Skip it in audits, incident response and terse or code-only requests. Keep incident response focused on stabilization, and keep essential safety notes even as code comments.
+For designs, migrations and requests to learn, also say **what to avoid and when the alternative wins**, with [teaching examples](references/teaching.md) and at most one **Did you know?**. Skip these for small fixes, audits, incidents and terse or code-only requests. Keep essential safety notes everywhere.
 
 ## Response
 
-Scale depth to the change. A single query or index fix gets the fix, its key trade-off, a verification step and a short lock and rollback note. Redesigns and multi-step migrations get the full sections below. Audits follow the [audit report](references/adv-audit.md) order.
+Size the answer to the change. The reader of a small fix wants to act on it, so extra sections hide the part that matters. **For one query or index, stay under about 300 words plus code, without section headings:** the fix, why it works in two or three sentences, one check with its expected result, the lock, build load and rollback, and the assumption that would change the answer. Offer alternatives, old-index cleanup or a rollout plan in one closing line. Redesigns and multi-step migrations get the full sections below. Audits follow the [audit report](references/adv-audit.md) order.
 
 Use applicable sections in this order for design and deployment work. For reviews lead with findings. For tuning lead with the key fix.
 
