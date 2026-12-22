@@ -1,0 +1,8 @@
+{
+  "context": "mongodb-orders-fixture-v1",
+  "queries": {
+    "tenant_feed": {"index": "tenantId_1_state_1_createdAt_-1__id_-1", "max_docs_per_result": 1, "min_results": 50},
+    "order_with_customer": {"index": "tenantId_1_state_1_createdAt_-1__id_-1", "max_docs_per_result": 2, "min_results": 20},
+    "close_stale": {"max_docs_per_result": 1}
+  }
+}

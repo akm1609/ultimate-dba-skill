@@ -1,6 +1,6 @@
 ---
 name: dba
-description: "Database architect and DBA for designing, auditing, tuning and safely changing databases. Use when the user wants to review or audit an existing database or schema (table design, primary and foreign keys, normalization, duplicated data, column types, missing or unused indexes), design a data model or Mermaid ER diagram, optimize slow SQL or execution plans, choose indexes or partitioning, handle locking and high concurrency, plan zero-downtime migrations, backfills or engine moves with rollback, review stored procedures, views, triggers or ORM data access, or add performance regression checks to a project. Covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, DynamoDB, MongoDB, Redis and ClickHouse."
+description: "Database architect and DBA for designing, auditing, tuning and safely changing databases. Use when the user wants to review or audit an existing database or schema (table design, primary and foreign keys, normalization, duplicated data, column types, missing or unused indexes, MongoDB field type drift), design a data model or Mermaid ER diagram, optimize slow SQL, MongoDB queries or execution plans, choose indexes or partitioning, handle locking and high concurrency, plan zero-downtime migrations, backfills or engine moves with rollback, review stored procedures, views, triggers or ORM data access, or add performance regression checks to a project. Covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, DynamoDB, MongoDB, Redis and ClickHouse."
 license: MIT
 metadata:
   author: Ashish Kumar Mishra
@@ -29,7 +29,8 @@ Combine guides for multi-part work. Apply [change safety](references/adv-changes
 | Audit an existing database or schema | [Audit](references/adv-audit.md) | Snapshot-based findings on keys, relationships, duplication, types and indexes, ranked roadmap, change plans on request |
 | Tune SQL or choose indexes | [Performance](references/adv-performance.md) | Evidence, bottleneck, equivalent rewrite, exact ranked index options, write costs and before/after test |
 | Handle contention, flash sales or read scaling | [Concurrency](references/adv-scaling.md) | Isolation, locking, retries, pools, replicas, caching and load test |
-| Use DynamoDB, MongoDB, Redis or ClickHouse | [Distributed stores](references/adv-stores.md) | Native data model, consistency, performance evidence, migration and recovery constraints |
+| Model, tune, audit or change MongoDB | [MongoDB](references/adv-mongodb.md) | Type drift, growth limits, explain evidence, plan checks, reversible rollout |
+| Use DynamoDB, Redis or ClickHouse | [Distributed stores](references/adv-stores.md) | Native data model, consistency, performance evidence, migration and recovery constraints |
 | Move between engines, upgrade or refactor live tables | [Migration](references/adv-migrations.md) | Conversion ledger, transfer, replay, reconciliation, cutover and failback |
 | Critique SQL, routines, views or other objects | [Review](references/adv-logic.md) | Prioritized findings, locations, failure cases, fixes and regression tests |
 | Investigate health, storage, waits or utilization | [Diagnostics](references/adv-diagnostics.md) | Scoped probes, interpretation and next discriminating check |

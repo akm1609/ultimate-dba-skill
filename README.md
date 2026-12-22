@@ -1,6 +1,6 @@
 # Ultimate DBA
 
-A portable **`dba` skill for Claude, Gemini and ChatGPT**. It audits existing databases, reviews database changes, designs schemas, tunes queries, plans migrations and teaches the reasoning behind each decision. It also supplies project rules and a CI check for performance regressions.
+A portable **`dba` skill for Claude, Gemini and ChatGPT**. It covers the four things that break databases in production: **migrations, rollback, query plans and performance regressions**. It also audits existing databases, designs schemas and teaches the reasoning behind each decision. Project rules and CI checks keep regressions out of pull requests.
 
 ## Installation
 
@@ -129,9 +129,13 @@ python3 .agents/skills/dba/scripts/check_performance.py .dba/budgets.json db-rep
 
 The checker fails on exceeded limits, missing or extra workloads, mismatched contexts, errors, insufficient samples and malformed input. It only covers measured workloads. The installer leaves application-specific benchmarks, real budgets and repository settings to the project. The optional workflow fails if these input files are absent.
 
+### Check MongoDB query plans
+
+A query that scans a whole collection is fast on test data and fails in production. [check_plans.py](scripts/check_plans.py) reads `explain` output and fails collection scans, in-memory sorts, unexpected indexes, too many documents examined per result, and queries sent to every shard. It needs no load test. Cache pressure, contention and hot shards still do. Follow the [setup](references/project-guard.md).
+
 ## Audit an existing database
 
-The skill reviews a whole schema for table design, primary and foreign keys, duplicated data, column types and indexes. It works from a **snapshot**: one read-only metadata query that returns a JSON file and never selects row values, so it needs no live connection.
+The skill reviews a whole schema for table design, primary and foreign keys, duplicated data, column types and indexes. It works from a **snapshot**: a read-only script that writes a JSON file without row values, so the skill needs no live connection. PostgreSQL and MySQL snapshots read metadata only. MongoDB declares no schema, so its snapshot reads a random sample of documents and writes out field names, types and sizes.
 
 1. Run the snapshot with a read-only account, preferably on a replica.
 
@@ -140,12 +144,14 @@ The skill reviews a whole schema for table design, primary and foreign keys, dup
    psql -X -q -A -t -v ON_ERROR_STOP=1 -f assets/audit/snapshot_postgresql.sql -o snapshot.json "$DATABASE_URL"
    # MySQL 8.0.16+, for the database named on the command line
    mysql --batch --raw --skip-column-names --database=app < assets/audit/snapshot_mysql.sql > snapshot.json
+   # MongoDB 7.0+, for the database named in the URI
+   mongosh --quiet "$MONGODB_URI" assets/audit/snapshot_mongodb.js > snapshot.json
    ```
 
-2. Review the file before sharing it. It holds names, types, constraints, comments, row estimates, sizes and sequence usage as percentages. PostgreSQL snapshots add planner summaries such as the NULL fraction and distinct estimate, but no value lists.
+2. Review the file before sharing it. It holds names, types, constraints, comments, row estimates, sizes and sequence usage as percentages. PostgreSQL snapshots add planner summaries such as the NULL fraction and distinct estimate, but no value lists. MongoDB field names that look like data, such as emails and IDs, are masked, but check the rest.
 3. Ask: “Use the dba skill to audit this database snapshot. Focus on keys, duplicated data and column types.” and attach `snapshot.json`.
 
-The skill runs [audit_schema.py](scripts/audit_schema.py) for machine checks, reads a compact digest, then applies a judgment checklist for intent. For example, it decides whether `order_items.price` is a deliberate price-paid snapshot or an accidental copy. It returns ranked findings and a roadmap, and writes change plans only for the items you choose. Large schemas are split along relationships into review groups, which the optional Claude Code subagent reviews in parallel. Opt-in profile probes for [PostgreSQL](assets/audit/profile_postgresql.sql) and [MySQL](assets/audit/profile_mysql.sql) confirm duplicates, drift and orphans with counts only. They read table data, so run them only with separate authorization.
+The skill runs [audit_schema.py](scripts/audit_schema.py) for machine checks, reads a compact digest, then applies a judgment checklist for intent. For example, it decides whether `order_items.price` is a deliberate price-paid snapshot or an accidental copy. It returns ranked findings and a roadmap, and writes change plans only for the items you choose. Large schemas are split along relationships into review groups, which the optional Claude Code subagent reviews in parallel. Opt-in profile probes for [PostgreSQL](assets/audit/profile_postgresql.sql), [MySQL](assets/audit/profile_mysql.sql) and [MongoDB](assets/audit/profile_mongodb.js) confirm duplicates, drift and orphans with counts only. They read table data, so run them only with separate authorization.
 
 You can also run the checks yourself, for example as a CI gate on a rehearsal database.
 
@@ -183,9 +189,10 @@ Expect a Mermaid ER diagram before the DDL, a reason for the index, rollback ste
 | “Review my payment procedure and monthly reporting view.” | [Findings](references/adv-logic.md) with failure examples, corrections, regression tests and a [short lesson](references/teaching.md) |
 | “Move MySQL to PostgreSQL with a two-minute write pause.” | [Conversion ledger](references/adv-migrations.md), snapshot and replay strategy, cutover criteria, reconciliation and failback after new writes |
 | “Backfill a column without losing concurrent updates.” | [Deployment and rollback](references/adv-changes.md) with preflight, bounded batches, verification, conflict checks and explicit loss risks |
+| “Our MongoDB queries got slow as orders grew.” | [Type drift, growth and index findings](references/adv-mongodb.md), explain analysis, a plan check for CI and reversible index and backfill steps |
 | “Our new endpoint adds two ORM queries per item. Can we ship?” | [Project checks](references/project-guard.md), workload impact, evidence required and release blockers |
 
-The [version guide](references/versions.md) covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, [DynamoDB, MongoDB, Redis and ClickHouse](references/adv-stores.md). The skill checks vendor documentation for the requested release and compatibility settings when available. PostgreSQL 16+ is the drafting default when the engine is unknown. An untested change stays unverified. Availability, timing and rollback guarantees require workload-specific tests.
+The [version guide](references/versions.md) covers PostgreSQL, MySQL/InnoDB, SQL Server, Oracle, SQLite, [MongoDB](references/adv-mongodb.md), and [DynamoDB, Redis and ClickHouse](references/adv-stores.md). The skill checks vendor documentation for the requested release and compatibility settings when available. PostgreSQL 16+ is the drafting default when the engine is unknown. An untested change stays unverified. Availability, timing and rollback guarantees require workload-specific tests.
 
 ## Verify the skill
 
@@ -196,11 +203,12 @@ sh tests/postgres.sh 16
 sh tests/postgres.sh 19
 sh tests/audit_postgres.sh 16
 sh tests/audit_mysql.sh 8.4
+sh tests/audit_mongodb.sh 8.0
 ```
 
 The offline suite checks the installer, package, CI checker, SQLite diagnostics and [streaming export comparison](scripts/compare_exports.py). An integration test demonstrates the gate rejecting four SQL calls in place of one for identical results. The optional Docker test runs the [forward](assets/postgresql/up.sql) and [rollback](assets/postgresql/down.sql) scripts against a disposable PostgreSQL lab with no network or host database. Expected negative cases deliberately trigger SQL errors. The fixture covers 1,100 rows, including 900 eligible changes, a repeat deployment, a missing key, a partial backfill and an intervening write.
 
-The audit tests load schemas with planted defects into disposable PostgreSQL and MySQL containers with no network. The defects include missing and mistyped keys, an almost exhausted sequence, copied columns, float money and duplicate and invalid indexes. Each test takes a snapshot, runs the profile probes and checks that every planted defect is found and the clean control tables stay clean. The audit has been exercised on PostgreSQL 16 through 19 and MySQL 8.4 and 9.7. Behavior evals for the skill itself are in [evals/evals.json](evals/evals.json). Run them with the skill-creator skill.
+The audit tests load schemas with planted defects into disposable PostgreSQL and MySQL containers with no network. The defects include missing and mistyped keys, an almost exhausted sequence, copied columns, float money and duplicate and invalid indexes. Each test takes a snapshot, runs the profile probes and checks that every planted defect is found and the clean control tables stay clean. The audit has been exercised on PostgreSQL 16 through 19 and MySQL 8.4 and 9.7. The MongoDB test runs on a standalone server with access control and on a two-shard cluster. It also proves that no planted field value reaches a snapshot or plan report, and compares plan verdicts for good and bad queries. It has been exercised on MongoDB 7.0, 8.0 and 9.0. Behavior evals for the skill itself are in [evals/evals.json](evals/evals.json). Run them with the skill-creator skill.
 
 The PostgreSQL lab has been exercised on 16 through 19, and SQLite diagnostic SQL on 3.54 and 3.55. Other engine and version guidance is documentation-based. Validate the actual target, drivers, privileges and production-scale workload before rollout.
 

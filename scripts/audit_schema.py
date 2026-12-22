@@ -109,6 +109,71 @@ RULES = {
         "Many columns in one row: wide rows, cold columns read with hot ones and frequent schema churn.",
         "Group columns by access pattern and lifecycle. Move cold or optional groups to 1:1 side tables "
         "when measurements justify the join."),
+    "mixed-bson-types": (
+        "One field holds several BSON types. Equality and range predicates match one type only, so queries silently "
+        "miss documents, and sorts group values by type.",
+        "Fix the writer first, count types with probe 1, convert in bounded batches, then enforce bsonType in a validator."),
+    "reference-type-mismatch": (
+        "The reference and the _id it points to use different BSON types, so $lookup and finds return nothing, "
+        "without an error.",
+        "Fix the writer, convert the reference to the target's type in batches, then check with probe 3."),
+    "missing-and-null": (
+        "Some documents omit the field and others store null. {field: null} matches both, while $exists, sparse "
+        "indexes and most drivers tell them apart.",
+        "Pick one meaning for absent, normally omitting the field, backfill and enforce it in the validator."),
+    "unbounded-array": (
+        "The array grows with use. Every read and rewrite carries all of it, and an index on it holds one entry "
+        "per element.",
+        "Move elements to their own collection or fixed-size buckets, and keep only a capped recent subset embedded "
+        "($push with $slice). Measure the real maximum with probe 2."),
+    "large-document": (
+        "Large documents fill the cache and the network on every read. Writes fail at the 16 MiB limit.",
+        "Split out the growing or cold part. Measure the real maximum with probe 2."),
+    "dynamic-field-names": (
+        "Data is used as field names, so no ordinary index can serve lookups by that key and documents grow with "
+        "every new key.",
+        "Store an array of {k, v} subdocuments with a compound index (the attribute pattern), or one document per key."),
+    "parallel-array-index": (
+        "Two fields of one compound index hold arrays in different documents. MongoDB rejects the first write that "
+        "makes both arrays in one document.",
+        "Split the index, or enforce in the validator that at most one of the fields is an array."),
+    "ttl-on-non-date": (
+        "A TTL index only expires dates. Documents where the field is another type stay forever, without an error.",
+        "Convert the field to a date and plan the purge that follows: the first pass deletes the whole backlog."),
+    "monotonic-shard-key": (
+        "New documents always sort last, so one shard takes every insert however many shards exist.",
+        "Compare a hashed key or a compound key led by a well-spread field used in most queries, then rehearse "
+        "reshardCollection. Hashing loses targeted range queries."),
+    "no-validator": (
+        "Nothing stops a writer from adding a new type or shape, and the drift stays hidden until a query misses data.",
+        "Add $jsonSchema for keys, references, money and dates. Start with validationAction warn, review the log, "
+        "then switch to error."),
+    "validator-not-enforced": (
+        "The validator does not reject every bad write.",
+        "Once logged violations are repaired, set validationAction to error and validationLevel to strict."),
+}
+# Advice that differs from the relational text above.
+MONGODB_RULES = {
+    "duplicate-index": (RULES["duplicate-index"][0],
+                        "Hide the redundant copy with hideIndex, watch the workload, then drop it."),
+    "redundant-index": (RULES["redundant-index"][0],
+                        "Hide it with hideIndex, compare plans and latency, then drop it. Keep it if the longer index is "
+                        "multikey and this one is not, or if a query names it in hint()."),
+    "unused-index": ("No recorded use since the counters began. They cover only the members this snapshot read, so "
+                     "reads on other replica set members do not show.",
+                     "Repeat $indexStats on every member that serves reads, check seasonal jobs, then hide the index "
+                     "before dropping it."),
+    "invisible-index": ("Hidden: maintained on writes but ignored by the planner.",
+                        "Finish the drop test: drop it, or bring it back with unhideIndex."),
+    "float-money": (RULES["float-money"][0],
+                    "Store decimal (Decimal128) or integer minor units with a currency. Convert in batches and fix every "
+                    "writer: many drivers send double by default."),
+    "temporal-as-text": (RULES["temporal-as-text"][0],
+                         "Count values that $toDate cannot convert, then write a date field beside the text, backfill, "
+                         "switch readers and unset the old field."),
+    "inconsistent-key-type": ("The same key name has different BSON types across collections, so $lookup between them "
+                              "returns nothing.",
+                              "Pick the referenced _id's type and migrate the others in stages."),
 }
 RULE_ORDER = {rule: n for n, rule in enumerate(RULES)}
 
@@ -194,8 +259,8 @@ class Schema:
     def __init__(self, data):
         if not isinstance(data, dict) or data.get("format") != FORMAT:
             raise ValueError(f"expected a {FORMAT} document")
-        if data.get("engine") not in ("postgresql", "mysql"):
-            raise ValueError("engine must be postgresql or mysql")
+        if data.get("engine") not in ("postgresql", "mysql", "mongodb"):
+            raise ValueError("engine must be postgresql, mysql or mongodb")
         for key in ("tables", "columns", "constraints", "indexes", "sequences"):
             data[key] = data.get(key) or []
             if not isinstance(data[key], list) or not all(isinstance(x, dict) for x in data[key]):
@@ -206,6 +271,7 @@ class Schema:
         self.stats_since = parse_time(data.get("stats_since"))
         self.in_recovery = truthy(data.get("in_recovery"))
         self.sequences = data["sequences"]
+        self.skipped = data.get("skipped") or []
         self.tables = {}
         for table in data["tables"]:
             name = qual(table.get("schema"), table["name"])
@@ -243,15 +309,21 @@ class Schema:
             window = (self.captured_at - self.stats_since).days
         self.window_days = window
 
+    def leaf(self, name):
+        return name.rsplit(".", 1)[-1] if self.engine == "mongodb" else name
+
+    def table_key(self, name):
+        return "_".join(tokens(name)) if self.engine == "mongodb" else name.lower()
+
     def _infer(self):
         by_name = defaultdict(list)
         for table in self.tables.values():
-            by_name[table["name"].lower()].append(table)
+            by_name[self.table_key(table["name"])].append(table)
         covered = {(e["child"], col) for e in self.declared for col in e["columns"]}
         edges = []
         for table in self.tables.values():
             for column in table["columns"]:
-                prefix = ref_prefix(column["name"])
+                prefix = ref_prefix(self.leaf(column["name"]))
                 if not prefix or (table["qname"], column["name"]) in covered:
                     continue
                 names = [prefix, prefix + "s", prefix + "es"]
@@ -357,6 +429,11 @@ def key_checks(s):
                       [table] + [r.split("(")[0] for r in refs])
 
 
+def shard_support(table, index):
+    shard = [k["name"] for k in table.get("shard_key") or []]
+    return bool(shard) and index["keys"][:len(shard)] == shard
+
+
 def index_checks(s):
     for t in s.tables.values():
         backed = {c["name"] for c in t["constraints"] if c["kind"] in ("p", "u", "x")}
@@ -370,7 +447,7 @@ def index_checks(s):
 
         def shape(ix):
             return (ix.get("method"), tuple((c["name"], truthy(c.get("desc"))) for c in ix["columns"]),
-                    tuple(ix["include"]), ix.get("predicate"))
+                    tuple(ix["include"]), ix.get("predicate"), ix.get("collation"), ix.get("ttl_seconds"))
 
         groups = defaultdict(list)
         for ix in indexes:
@@ -380,7 +457,7 @@ def index_checks(s):
         for same in groups.values():
             if len(same) < 2:
                 continue
-            same.sort(key=lambda ix: (ix["name"] not in backed, not truthy(ix.get("primary")),
+            same.sort(key=lambda ix: (ix["name"] not in backed, ix.get("visible") in (False, 0), not truthy(ix.get("primary")),
                                       not truthy(ix.get("unique")), -(ix.get("scans") or 0),
                                       len(ix["name"]), ix["name"]))
             for extra in same[1:]:
@@ -389,12 +466,14 @@ def index_checks(s):
                               f"same definition as {same[0]['name']} ({', '.join(extra['keys'])})", [t["qname"]])
         for a in indexes:
             if (a["name"] in reported or (a.get("method") or "").lower() != "btree" or truthy(a.get("unique"))
-                    or truthy(a.get("primary")) or truthy(a.get("partial")) or not truthy(a.get("valid", True))):
+                    or truthy(a.get("primary")) or truthy(a.get("partial")) or not truthy(a.get("valid", True))
+                    or a.get("ttl_seconds") is not None):
                 continue
             for b in sorted(indexes, key=lambda ix: ix["name"]):
                 if (b is a or (b.get("method") or "").lower() != "btree" or truthy(b.get("partial"))
                         or not truthy(b.get("valid", True)) or len(b["keys"]) <= len(a["keys"])
-                        or b["keys"][:len(a["keys"])] != a["keys"]):
+                        or b["keys"][:len(a["keys"])] != a["keys"] or b.get("visible") in (False, 0)
+                        or b.get("collation") != a.get("collation")):
                     continue
                 directions = [truthy(c.get("desc")) for c in a["columns"]]
                 prefix = [truthy(c.get("desc")) for c in b["columns"][:len(a["keys"])]]
@@ -408,15 +487,18 @@ def index_checks(s):
                 break
         for ix in indexes:
             if (ix.get("scans") != 0 or truthy(ix.get("unique")) or truthy(ix.get("primary"))
-                    or not truthy(ix.get("valid", True)) or ix["name"] in reported):
+                    or not truthy(ix.get("valid", True)) or ix["name"] in reported
+                    or ix.get("ttl_seconds") is not None or ix.get("visible") in (False, 0) or shard_support(t, ix)):
                 continue
             fks = [e["constraint"]["name"] for e in s.declared if e["child"] == t["qname"]
                    and ix["keys"][:len(e["columns"])] and set(ix["keys"][:len(e["columns"])]) == set(e["columns"])]
             size = f", {human_bytes(ix['bytes'])}" if ix.get("bytes") is not None else ""
             fk_note = f"; supports foreign key {fks[0]}, needed for parent deletes" if fks else ""
-            conclusive = s.window_days is not None and s.window_days >= 30 and not s.in_recovery
+            since = parse_time(ix.get("stats_since"))
+            window = (s.captured_at - since).days if s.captured_at and since else s.window_days
+            conclusive = window is not None and window >= 30 and not s.in_recovery
             where = " on a replica" if s.in_recovery else ""
-            days = "an unknown window" if s.window_days is None else f"{s.window_days} days"
+            days = "an unknown window" if window is None else f"{window} days"
             yield finding("low" if conclusive else "info", "unused-index", f"{t['qname']}.{ix['name']}",
                           f"0 scans in {days}{where}{size}{fk_note}"
                           + ("" if conclusive else "; inconclusive below 30 days of primary counters"),
@@ -527,13 +609,164 @@ def column_checks(s):
                           [t["qname"]])
 
 
+BSON_FAMILY = {"int": "number", "long": "number", "double": "number", "decimal": "number"}
+
+
+def shares(counts):
+    total = sum(counts.values()) or 1
+    return ", ".join(f"{name} {n / total:.0%}" if n / total >= 0.01 else f"{name} <1%"
+                     for name, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def bson_families(counts):
+    return {BSON_FAMILY.get(t, t) for t in counts or {} if t not in ("null", "undefined")}
+
+
+def value_types(column):
+    """Types a predicate on this field compares with: array elements count, the array itself does not."""
+    counts = Counter({t: n for t, n in (column.get("types") or {}).items() if t != "array"})
+    counts.update(column.get("elements") or {})
+    return counts
+
+
+def array_path(table, key):
+    """Longest prefix of an index key that holds an array in the sample."""
+    parts = key.split(".")
+    for end in range(len(parts), 0, -1):
+        column = table["col"].get(".".join(parts[:end]))
+        if column and (column.get("types") or {}).get("array"):
+            return ".".join(parts[:end])
+    return None
+
+
+def mongodb_checks(s):
+    referenced = {(e["child"], e["columns"][0]): e for e in s.inferred}
+    for e in s.inferred:
+        child, parent = s.column(e["child"], e["columns"][0]), s.column(e["parent"], e["ref_columns"][0])
+        if not child or not parent:
+            continue
+        have, want = value_types(child), value_types(parent)
+        if bson_families(have) and bson_families(want) and not bson_families(have) <= bson_families(want):
+            yield finding("high", "reference-type-mismatch", f"{e['child']}({e['columns'][0]})",
+                          f"{shares(have)}; {e['parent']}._id is {shares(want)}", [e["child"], e["parent"]])
+    keys_by_name = defaultdict(dict)
+    for t in s.tables.values():
+        q = t["qname"]
+        indexed = defaultdict(list)
+        for ix in t["indexes"]:
+            for key in ix["keys"]:
+                indexed[key].append(ix["name"])
+        drift = False
+        money, dates = [], []
+        for c in t["columns"]:
+            name, types, values = c["name"], c.get("types") or {}, value_types(c)
+            leaf = tokens(s.leaf(name))
+            through = sorted({n for key, names in indexed.items() for n in names
+                              if key == name or key.startswith(name + ".")})
+            mixed = [counts for counts in (types, c.get("elements") or {}) if len(bson_families(counts)) > 1]
+            if mixed:
+                drift = True
+                where = f"; indexed by {', '.join(indexed[name])}" if indexed.get(name) else ""
+                hot = indexed.get(name) or (q, name) in referenced
+                yield finding("high" if hot else "medium", "mixed-bson-types", f"{q}.{name}",
+                              "; elements: ".join(shares(m) for m in mixed) + where, [q])
+            if types.get("null") and c.get("missing"):
+                parents = c["present"] + c["missing"]
+                yield finding("medium" if indexed.get(name) else "low", "missing-and-null", f"{q}.{name}",
+                              f"missing in {c['missing'] / parents:.0%}, null in {types['null'] / parents:.0%}", [q])
+            longest = c.get("max_elements") or 0
+            if longest >= 500:
+                note = f"; every element is an entry in {', '.join(through)}" if through else ""
+                yield finding("high" if through or longest >= 10_000 else "medium", "unbounded-array", f"{q}.{name}",
+                              f"up to {longest:,} elements in the sample{note}", [q])
+            if MONEY & set(leaf) and values.get("double"):
+                money.append(f"{name} ({shares(values)})")
+            if leaf and (leaf[-1] in ("at", "date", "time", "timestamp", "datetime", "dob") or "date" in leaf) \
+                    and values.get("string"):
+                dates.append(f"{name} ({shares(values)})")
+            if ref_prefix(s.leaf(name)) and bson_families(values) and (q, name) not in referenced:
+                keys_by_name["_".join(leaf)][f"{q}.{name}"] = (q, values)
+        for path in t.get("dynamic_keys") or []:
+            if path["distinct"] >= 10:
+                yield finding("medium", "dynamic-field-names", f"{q}.{path['path']}",
+                              f"{path['distinct']:,} distinct field names in the sample", [q])
+        if money:
+            yield finding("high", "float-money", q, ", ".join(money), [q])
+        if dates:
+            yield finding("medium", "temporal-as-text", q, ", ".join(dates), [q])
+        largest = t.get("max_doc_bytes") or 0
+        if largest >= 1024 * 1024:
+            severity = "critical" if largest >= 12 * 1024 ** 2 else "high" if largest >= 4 * 1024 ** 2 else "medium"
+            yield finding(severity, "large-document", q,
+                          f"{human_bytes(largest)} in the sample, average {human_bytes(t.get('avg_doc_bytes') or 0)}", [q])
+        for ix in t["indexes"]:
+            arrays = {a for a in (array_path(t, k) for k in ix["keys"]) if a}
+            clash = sorted(a for a in arrays if not any(b != a and (b + ".").startswith(a + ".") for b in arrays))
+            if len(clash) > 1 and ix.get("method") != "text":
+                yield finding("high", "parallel-array-index", f"{q}.{ix['name']}",
+                              f"{' and '.join(clash)} both hold arrays in the sample", [q])
+            field = t["col"].get(ix["keys"][0]) if ix["keys"] else None
+            if ix.get("ttl_seconds") is not None and field:
+                values = value_types(field)
+                others = bson_families(values) - {"date"}
+                if others:
+                    yield finding("medium" if values.get("date") else "high", "ttl-on-non-date", f"{q}.{ix['name']}",
+                                  f"{ix['keys'][0]} is {shares(values)}", [q])
+        shard = t.get("shard_key") or []
+        if shard and not truthy(shard[0].get("hashed")):
+            first = shard[0]["name"]
+            types = bson_families(value_types(t["col"].get(first) or {}))
+            if types and types <= {"objectId", "date", "timestamp"} and (first == "_id" or "objectId" not in types):
+                yield finding("high", "monotonic-shard-key", q,
+                              f"ranged on ({', '.join(k['name'] for k in shard)}); {first} grows with time", [q])
+        validator = t.get("validator")
+        if t.get("kind") == "timeseries":
+            continue
+        if not validator or not truthy(validator.get("json_schema")):
+            yield finding("medium" if drift else "low", "no-validator", q,
+                          "no $jsonSchema validator" + ("; field types already differ" if drift else ""), [q])
+        elif validator.get("action") == "warn" or validator.get("level") != "strict":
+            yield finding("low", "validator-not-enforced", q,
+                          f"validationAction {validator.get('action')}, validationLevel {validator.get('level')}", [q])
+    for name, uses in sorted(keys_by_name.items()):
+        if len({frozenset(bson_families(v)) for _, v in uses.values()}) > 1:
+            yield finding("medium", "inconsistent-key-type", name,
+                          "; ".join(f"{path} {shares(v)}" for path, (_, v) in sorted(uses.items())),
+                          {q for q, _ in uses.values()})
+
+
 def audit(s):
-    found = [f for check in (key_checks, index_checks, relationship_checks, column_checks) for f in check(s)]
+    checks = (mongodb_checks, index_checks) if s.engine == "mongodb" else (
+        key_checks, index_checks, relationship_checks, column_checks)
+    found = [f for check in checks for f in check(s)]
     found.sort(key=lambda f: (RANK[f["severity"]], RULE_ORDER[f["rule"]], f["object"]))
     return found
 
 
+def rule_text(s, rule):
+    return (MONGODB_RULES.get(rule) if s.engine == "mongodb" else None) or RULES[rule]
+
+
+def mongodb_coverage(s):
+    sampled = {q: t.get("sampled") for q, t in s.tables.items()}
+    read = sum(n or 0 for n in sampled.values())
+    empty = sorted(q for q, n in sampled.items() if not n)
+    lines = [f"Field checks: {read:,} sampled documents. Rare types, long arrays and large documents outside the "
+             "sample are not visible. Confirm with the profile probes.",
+             f"References: {len(s.inferred)} inferred from field names."]
+    if empty:
+        lines.append(f"No documents sampled: {', '.join(empty)}. Field checks were skipped there.")
+    if not any(ix.get("scans") is not None for t in s.tables.values() for ix in t["indexes"]):
+        lines.append("Index usage: no counters in the snapshot, so the unused-index check was skipped.")
+    skipped = Counter((x.get("probe"), x.get("reason")) for x in s.skipped)
+    lines += [f"Not collected: {probe} on {n} collections ({reason})." for (probe, reason), n in sorted(
+        skipped.items(), key=str)]
+    return lines
+
+
 def coverage(s):
+    if s.engine == "mongodb":
+        return mongodb_coverage(s)
     columns = [c for t in s.tables.values() for c in t["columns"]]
     with_stats = sum(c.get("null_frac") is not None for c in columns)
     lines = [f"Relationships: {len(s.declared)} declared foreign keys, {len(s.inferred)} inferred from column names."]
@@ -557,7 +790,8 @@ def render(s, findings, limit):
     columns = sum(len(t["columns"]) for t in s.tables.values())
     captured = s.captured_at.isoformat() + "Z" if s.captured_at else "unknown"
     out = [f"dba schema audit: {s.engine} {s.version or ''}".rstrip()
-           + f", {len(s.tables)} tables, {columns} columns, captured {captured}",
+           + (f", {len(s.tables)} collections, {columns} field paths" if s.engine == "mongodb"
+              else f", {len(s.tables)} tables, {columns} columns") + f", captured {captured}",
            "Findings: " + (", ".join(f"{counts[v]} {v}" for v in SEVERITIES if counts[v]) or "none"),
            "Each finding is a candidate. Confirm intent and evidence before changing anything."]
     out.extend(coverage(s))
@@ -568,7 +802,7 @@ def render(s, findings, limit):
         out += ["", severity.upper()]
         for rule in sorted({f["rule"] for f in items}, key=RULE_ORDER.get):
             group = [f for f in items if f["rule"] == rule]
-            why, fix = RULES[rule]
+            why, fix = rule_text(s, rule)
             out.append(f"  {rule} ({len(group)}): {why}")
             out.append(f"    fix: {fix}")
             out += [f"    - {f['object']}: {f['detail']}" for f in group[:limit]]
@@ -590,6 +824,16 @@ def digest(s, chosen):
             meta.append(human_bytes(t["bytes"]))
         if s.engine == "mysql" and t.get("storage_engine"):
             meta.append(t["storage_engine"])
+        if s.engine == "mongodb":
+            if t.get("max_doc_bytes"):
+                meta.append(f"documents avg {human_bytes(t.get('avg_doc_bytes') or 0)}, "
+                            f"sample max {human_bytes(t['max_doc_bytes'])}")
+            meta.append(f"{t.get('sampled') or 0:,} sampled")
+            if t.get("shard_key"):
+                keys = ", ".join(k["name"] + (" hashed" if truthy(k.get("hashed")) else "") for k in t["shard_key"])
+                meta.append(f"sharded on ({keys})")
+            v = t.get("validator")
+            meta.append(f"validator {v['action']}/{v['level']}" if v else "no validator")
         line = name + (f" ({', '.join(meta)})" if meta else "")
         out.append(line + (f"  -- {t['comment']}" if t.get("comment") else ""))
         refs = {e["columns"][0]: e for e in s.edges if e["child"] == name and len(e["columns"]) == 1}
@@ -598,14 +842,21 @@ def digest(s, chosen):
             if c["name"] in t["pk_cols"]:
                 parts.append("PK")
             elif not truthy(c.get("nullable")):
-                parts.append("NOT NULL")
+                parts.append("always set" if s.engine == "mongodb" else "NOT NULL")
             if truthy(c.get("identity")):
                 parts.append("identity")
             edge = refs.get(c["name"])
             if edge:
                 parts.append(f"-> {edge['parent']}({edge['ref_columns'][0]})"
-                             + ("" if edge["declared"] else " inferred, no FK"))
+                             + ("" if edge["declared"] else " inferred" if s.engine == "mongodb"
+                                else " inferred, no FK"))
             stats = []
+            if len(c.get("types") or {}) > 1:
+                stats.append(shares(c["types"]))
+            if c.get("missing"):
+                stats.append(f"missing {c['missing'] / (c['missing'] + c['present']):.0%}")
+            if c.get("max_elements") is not None:
+                stats.append(f"up to {c['max_elements']:,} elements: {shares(c.get('elements') or {}) or 'empty'}")
             if c.get("null_frac"):
                 stats.append(f"null {float(c['null_frac']):.0%}")
             distinct = c.get("n_distinct")
@@ -631,6 +882,14 @@ def digest(s, chosen):
                      if truthy(on)]
             if ix.get("predicate"):
                 flags.append(f"WHERE {ix['predicate']}")
+            if ix.get("method") not in (None, "btree") and s.engine == "mongodb":
+                flags.append(ix["method"])
+            if ix.get("collation"):
+                flags.append(f"collation {ix['collation']}")
+            if ix.get("ttl_seconds") is not None:
+                flags.append(f"TTL {ix['ttl_seconds']:g}s")
+            if ix.get("visible") in (False, 0):
+                flags.append("hidden")
             if ix.get("include"):
                 flags.append(f"INCLUDE ({', '.join(ix['include'])})")
             if ix.get("scans") is not None:
@@ -699,7 +958,7 @@ def main():
                      and (chosen is None or set(x["tables"]) & chosen)]
             if args.format == "json":
                 for x in found:
-                    x["why"], x["fix"] = RULES[x["rule"]]
+                    x["why"], x["fix"] = rule_text(schema, x["rule"])
                 print(json.dumps({"engine": schema.engine, "version": schema.version,
                                   "summary": Counter(x["severity"] for x in found),
                                   "coverage": coverage(schema), "findings": found}, indent=1))

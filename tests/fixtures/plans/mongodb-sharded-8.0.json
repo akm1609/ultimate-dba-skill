@@ -1,0 +1,2333 @@
+{
+ "context": "mongodb-orders-fixture-v1",
+ "plans": {
+  "tenant_feed": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SINGLE_SHARD",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "A8FF0352",
+       "planCacheShapeHash": "A8FF0352",
+       "planCacheKey": "78B51733",
+       "optimizationTimeMillis": 1,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "LIMIT",
+        "limitAmount": 50,
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 50,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 50,
+    "totalDocsExamined": 50,
+    "executionStages": {
+     "stage": "SINGLE_SHARD",
+     "nReturned": 50,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 50,
+     "totalDocsExamined": 50,
+     "totalChildMillis": 1,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 50,
+       "executionTimeMillis": 1,
+       "totalKeysExamined": 50,
+       "totalDocsExamined": 50,
+       "executionStages": {
+        "isCached": false,
+        "stage": "LIMIT",
+        "nReturned": 50,
+        "executionTimeMillisEstimate": 0,
+        "works": 51,
+        "advanced": 50,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "limitAmount": 50,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 50,
+         "executionTimeMillisEstimate": 0,
+         "works": 50,
+         "advanced": 50,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 0,
+         "docsExamined": 50,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 50,
+          "executionTimeMillisEstimate": 0,
+          "works": 50,
+          "advanced": 50,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 50,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "5F65B3EB186A848ED2A6F32CF87AF4A83805E97F1D0CE0383B8B1BCDC0BB279D",
+   "ok": 1
+  },
+  "order_with_customer": {
+   "mergeType": "specificShard",
+   "mergeShardId": "s2",
+   "splitPipeline": {
+    "shardsPart": [
+     {
+      "$match": {}
+     },
+     {
+      "$sort": {
+       "sortKey": {
+        "createdAt": -1,
+        "_id": -1
+       },
+       "limit": 20
+      }
+     }
+    ],
+    "mergerPart": [
+     {
+      "$mergeCursors": {}
+     },
+     {
+      "$limit": 20
+     },
+     {
+      "$lookup": {}
+     }
+    ]
+   },
+   "shards": {
+    "s1": {
+     "explainVersion": "1",
+     "queryPlanner": {
+      "namespace": "plans.orders",
+      "indexFilterSet": false,
+      "queryHash": "A8FF0352",
+      "planCacheShapeHash": "A8FF0352",
+      "planCacheKey": "78B51733",
+      "optimizationTimeMillis": 0,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+       "isCached": false,
+       "stage": "LIMIT",
+       "limitAmount": 20,
+       "inputStage": {
+        "stage": "FETCH",
+        "inputStage": {
+         "stage": "SORT_KEY_GENERATOR",
+         "inputStage": {
+          "stage": "SHARDING_FILTER",
+          "inputStage": {
+           "stage": "IXSCAN",
+           "keyPattern": {
+            "tenantId": 1,
+            "state": 1,
+            "createdAt": -1,
+            "_id": -1
+           },
+           "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+           "isMultiKey": false,
+           "multiKeyPaths": {
+            "tenantId": [],
+            "state": [],
+            "createdAt": [],
+            "_id": []
+           },
+           "isUnique": false,
+           "isSparse": false,
+           "isPartial": false,
+           "indexVersion": 2,
+           "direction": "forward"
+          }
+         }
+        }
+       }
+      }
+     },
+     "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 20,
+      "executionTimeMillis": 0,
+      "totalKeysExamined": 20,
+      "totalDocsExamined": 20,
+      "executionStages": {
+       "isCached": false,
+       "stage": "LIMIT",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 21,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "limitAmount": 20,
+       "inputStage": {
+        "stage": "FETCH",
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "works": 20,
+        "advanced": 20,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 0,
+        "docsExamined": 20,
+        "alreadyHasObj": 0,
+        "inputStage": {
+         "stage": "SORT_KEY_GENERATOR",
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "works": 20,
+         "advanced": 20,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 0,
+         "inputStage": {
+          "stage": "SHARDING_FILTER",
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "works": 20,
+          "advanced": 20,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "chunkSkips": 0,
+          "inputStage": {
+           "stage": "IXSCAN",
+           "nReturned": 20,
+           "executionTimeMillisEstimate": 0,
+           "works": 20,
+           "advanced": 20,
+           "needTime": 0,
+           "needYield": 0,
+           "saveState": 0,
+           "restoreState": 0,
+           "isEOF": 0,
+           "keyPattern": {
+            "tenantId": 1,
+            "state": 1,
+            "createdAt": -1,
+            "_id": -1
+           },
+           "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+           "isMultiKey": false,
+           "multiKeyPaths": {
+            "tenantId": [],
+            "state": [],
+            "createdAt": [],
+            "_id": []
+           },
+           "isUnique": false,
+           "isSparse": false,
+           "isPartial": false,
+           "indexVersion": 2,
+           "direction": "forward",
+           "keysExamined": 20,
+           "seeks": 1,
+           "dupsTested": 0,
+           "dupsDropped": 0
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "2BA93C170AD7EAA4A5DE58679874EE313558AB831CB071A80056D368A54ECC24",
+   "ok": 1
+  },
+  "close_stale": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_WRITE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "CDA82D19",
+       "planCacheShapeHash": "CDA82D19",
+       "planCacheKey": "4EF2A8A2",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "UPDATE",
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "SHARD_WRITE",
+     "nReturned": 0,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 20,
+     "totalDocsExamined": 20,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 20,
+       "totalDocsExamined": 20,
+       "executionStages": {
+        "isCached": false,
+        "stage": "UPDATE",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 20,
+        "advanced": 0,
+        "needTime": 19,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nMatched": 20,
+        "nWouldModify": 20,
+        "nWouldUpsert": 0,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "works": 21,
+         "advanced": 20,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 20,
+         "restoreState": 20,
+         "isEOF": 1,
+         "docsExamined": 20,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "works": 21,
+          "advanced": 20,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 20,
+          "restoreState": 20,
+          "isEOF": 1,
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 20,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "by_id": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_MERGE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "9B5DE45B",
+       "planCacheShapeHash": "9B5DE45B",
+       "planCacheKey": "6E5A1F82",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_IXSCAN",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_"
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "9B5DE45B",
+       "planCacheShapeHash": "9B5DE45B",
+       "planCacheKey": "6E5A1F82",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_IXSCAN",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_"
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 1,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "stage": "SHARD_MERGE",
+     "nReturned": 1,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 1,
+     "totalDocsExamined": 1,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_IXSCAN",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_",
+        "keysExamined": 0,
+        "docsExamined": 0,
+        "nReturned": 0
+       }
+      },
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 1,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 1,
+       "totalDocsExamined": 1,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_IXSCAN",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_",
+        "keysExamined": 1,
+        "docsExamined": 1,
+        "nReturned": 1
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "covered_count": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SINGLE_SHARD",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "55BBC697",
+       "planCacheShapeHash": "55BBC697",
+       "planCacheKey": "C4E84742",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "COUNT",
+        "inputStage": {
+         "stage": "COUNT_SCAN",
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 201,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "stage": "SINGLE_SHARD",
+     "nReturned": 0,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 201,
+     "totalDocsExamined": 0,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 201,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "isCached": false,
+        "stage": "COUNT",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 201,
+        "advanced": 0,
+        "needTime": 200,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nCounted": 200,
+        "nSkipped": 0,
+        "inputStage": {
+         "stage": "COUNT_SCAN",
+         "nReturned": 200,
+         "executionTimeMillisEstimate": 0,
+         "works": 201,
+         "advanced": 200,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "keysExamined": 201,
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2
+        }
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "grouped": {
+   "splitPipeline": null,
+   "shards": {
+    "s1": {
+     "explainVersion": "2",
+     "queryPlanner": {
+      "namespace": "plans.orders",
+      "indexFilterSet": false,
+      "queryHash": "8AABCF2A",
+      "planCacheShapeHash": "8AABCF2A",
+      "planCacheKey": "D2E171C5",
+      "optimizationTimeMillis": 0,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+       "isCached": false,
+       "queryPlan": {
+        "stage": "GROUP",
+        "planNodeId": 3,
+        "inputStage": {
+         "stage": "PROJECTION_COVERED",
+         "planNodeId": 2,
+         "transformBy": {
+          "state": true,
+          "_id": false
+         },
+         "inputStage": {
+          "stage": "IXSCAN",
+          "planNodeId": 1,
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     },
+     "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 3,
+      "executionTimeMillis": 1,
+      "totalKeysExamined": 200,
+      "totalDocsExamined": 0,
+      "executionStages": {
+       "stage": "project",
+       "planNodeId": 3,
+       "nReturned": 3,
+       "executionTimeMillisEstimate": 0,
+       "opens": 1,
+       "closes": 1,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "inputStage": {
+        "stage": "project",
+        "planNodeId": 3,
+        "nReturned": 3,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "inputStage": {
+         "stage": "group",
+         "planNodeId": 3,
+         "nReturned": 3,
+         "executionTimeMillisEstimate": 0,
+         "opens": 1,
+         "closes": 1,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "groupBySlots": [
+          4
+         ],
+         "mergingExprs": {
+          "3": "sum(s3) "
+         },
+         "usedDisk": false,
+         "spills": 0,
+         "spilledBytes": 0,
+         "spilledRecords": 0,
+         "spilledDataStorageSize": 0,
+         "inputStage": {
+          "stage": "project",
+          "planNodeId": 3,
+          "nReturned": 200,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "inputStage": {
+           "stage": "ixseek",
+           "planNodeId": 1,
+           "nReturned": 200,
+           "executionTimeMillisEstimate": 0,
+           "opens": 1,
+           "closes": 1,
+           "saveState": 0,
+           "restoreState": 0,
+           "isEOF": 1,
+           "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+           "keysExamined": 200,
+           "seeks": 1,
+           "numReads": 201,
+           "recordIdSlot": 2,
+           "outputSlots": [
+            1
+           ],
+           "indexKeysToInclude": "00000000000000000000000000000010"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "7EB4E486A162E5938BF308D35B6377F84330148697ADB1302309EC1E19916C4B",
+   "ok": 1
+  },
+  "delete_stale": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_WRITE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "CDA82D19",
+       "planCacheShapeHash": "CDA82D19",
+       "planCacheKey": "4EF2A8A2",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "SHARD_WRITE",
+     "nReturned": 0,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 20,
+     "totalDocsExamined": 20,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 20,
+       "totalDocsExamined": 20,
+       "executionStages": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 21,
+        "advanced": 0,
+        "needTime": 20,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nWouldDelete": 20,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "works": 22,
+         "advanced": 20,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "docsExamined": 20,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "works": 21,
+          "advanced": 20,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 20,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "update_by_id": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_WRITE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_"
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_"
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "stage": "SHARD_WRITE",
+     "nReturned": 0,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 1,
+     "totalDocsExamined": 1,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_",
+        "keysExamined": 0,
+        "docsExamined": 0,
+        "nReturned": 0,
+        "nWouldModify": 0,
+        "nWouldUpsert": 0,
+        "nWouldDelete": 0
+       }
+      },
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 1,
+       "totalDocsExamined": 1,
+       "executionStages": {
+        "isCached": false,
+        "stage": "EXPRESS_UPDATE",
+        "keyPattern": "{ _id: 1 }",
+        "indexName": "_id_",
+        "keysExamined": 1,
+        "docsExamined": 1,
+        "nReturned": 0,
+        "nWouldModify": 1,
+        "nWouldUpsert": 0,
+        "nWouldDelete": 0
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "collection_scan": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_MERGE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "64D68EDB",
+       "planCacheShapeHash": "64D68EDB",
+       "planCacheKey": "B311D887",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "direction": "forward"
+        }
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "64D68EDB",
+       "planCacheShapeHash": "64D68EDB",
+       "planCacheKey": "B311D887",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "direction": "forward"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 80,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "stage": "SHARD_MERGE",
+     "nReturned": 80,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 4000,
+     "totalChildMillis": 1,
+     "shards": [
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 1000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 1,
+        "works": 1001,
+        "advanced": 0,
+        "needTime": 1000,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "nReturned": 0,
+         "executionTimeMillisEstimate": 1,
+         "works": 1001,
+         "advanced": 0,
+         "needTime": 1000,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 1000
+        }
+       }
+      },
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 80,
+       "executionTimeMillis": 1,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 3000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "nReturned": 80,
+        "executionTimeMillisEstimate": 0,
+        "works": 3001,
+        "advanced": 80,
+        "needTime": 2920,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "nReturned": 80,
+         "executionTimeMillisEstimate": 0,
+         "works": 3001,
+         "advanced": 80,
+         "needTime": 2920,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 3000
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "CD1FA93CA4A2B9DBB3930A29A6DD6B7AFE4B55B4F3C672A58AF086A62F37340A",
+   "ok": 1
+  },
+  "scan_delete": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_WRITE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "64D68EDB",
+       "planCacheShapeHash": "64D68EDB",
+       "planCacheKey": "B311D887",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "direction": "forward"
+        }
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "64D68EDB",
+       "planCacheShapeHash": "64D68EDB",
+       "planCacheKey": "B311D887",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "direction": "forward"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "stage": "SHARD_WRITE",
+     "nReturned": 0,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 4000,
+     "totalChildMillis": 1,
+     "shards": [
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 1000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 1001,
+        "advanced": 0,
+        "needTime": 1000,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nWouldDelete": 0,
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "nReturned": 0,
+         "executionTimeMillisEstimate": 0,
+         "works": 1001,
+         "advanced": 0,
+         "needTime": 1000,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 1000
+        }
+       }
+      },
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 1,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 3000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "BATCHED_DELETE",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 3001,
+        "advanced": 0,
+        "needTime": 3000,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "nWouldDelete": 80,
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "nReturned": 80,
+         "executionTimeMillisEstimate": 0,
+         "works": 3001,
+         "advanced": 80,
+         "needTime": 2920,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 3000
+        }
+       }
+      }
+     ]
+    }
+   },
+   "ok": 1
+  },
+  "memory_sort": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SINGLE_SHARD",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "8282CEB5",
+       "planCacheShapeHash": "8282CEB5",
+       "planCacheKey": "C3D53E28",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "SORT",
+        "sortPattern": {
+         "total": 1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 5,
+        "type": "simple",
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 5,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 200,
+    "totalDocsExamined": 200,
+    "executionStages": {
+     "stage": "SINGLE_SHARD",
+     "nReturned": 5,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 200,
+     "totalDocsExamined": 200,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 5,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 200,
+       "totalDocsExamined": 200,
+       "executionStages": {
+        "isCached": false,
+        "stage": "SORT",
+        "nReturned": 5,
+        "executionTimeMillisEstimate": 0,
+        "works": 207,
+        "advanced": 5,
+        "needTime": 201,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "sortPattern": {
+         "total": 1
+        },
+        "memLimit": 104857600,
+        "limitAmount": 5,
+        "type": "simple",
+        "totalDataSizeSorted": 712,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 200,
+         "executionTimeMillisEstimate": 0,
+         "works": 201,
+         "advanced": 200,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "docsExamined": 200,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 200,
+          "executionTimeMillisEstimate": 0,
+          "works": 201,
+          "advanced": 200,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 200,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "A6FB062AA041FC31F36B23768DFA899715BC30B193AA0A81655E5B1A8EEDDA67",
+   "ok": 1
+  },
+  "pipeline_sort": {
+   "splitPipeline": null,
+   "shards": {
+    "s1": {
+     "explainVersion": "2",
+     "stages": [
+      {
+       "$cursor": {
+        "queryPlanner": {
+         "namespace": "plans.orders",
+         "indexFilterSet": false,
+         "queryHash": "9A939B27",
+         "planCacheShapeHash": "9A939B27",
+         "planCacheKey": "2A747995",
+         "optimizationTimeMillis": 1,
+         "maxIndexedOrSolutionsReached": false,
+         "maxIndexedAndSolutionsReached": false,
+         "maxScansToExplodeReached": false,
+         "prunedSimilarIndexes": false,
+         "winningPlan": {
+          "isCached": false,
+          "queryPlan": {
+           "stage": "GROUP",
+           "planNodeId": 4,
+           "inputStage": {
+            "stage": "FETCH",
+            "planNodeId": 2,
+            "inputStage": {
+             "stage": "IXSCAN",
+             "planNodeId": 1,
+             "keyPattern": {
+              "tenantId": "hashed"
+             },
+             "indexName": "tenantId_hashed",
+             "isMultiKey": false,
+             "isUnique": false,
+             "isSparse": false,
+             "isPartial": false,
+             "indexVersion": 2,
+             "direction": "forward"
+            }
+           }
+          }
+         }
+        },
+        "executionStats": {
+         "executionSuccess": true,
+         "nReturned": 5,
+         "executionTimeMillis": 1,
+         "totalKeysExamined": 200,
+         "totalDocsExamined": 200,
+         "executionStages": {
+          "stage": "project",
+          "planNodeId": 4,
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "inputStage": {
+           "stage": "project",
+           "planNodeId": 4,
+           "nReturned": 5,
+           "executionTimeMillisEstimate": 0,
+           "opens": 1,
+           "closes": 1,
+           "saveState": 1,
+           "restoreState": 1,
+           "isEOF": 1,
+           "inputStage": {
+            "stage": "group",
+            "planNodeId": 4,
+            "nReturned": 5,
+            "executionTimeMillisEstimate": 0,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 1,
+            "restoreState": 1,
+            "isEOF": 1,
+            "groupBySlots": [
+             11
+            ],
+            "mergingExprs": {
+             "10": "sum(s10) "
+            },
+            "usedDisk": false,
+            "spills": 0,
+            "spilledBytes": 0,
+            "spilledRecords": 0,
+            "spilledDataStorageSize": 0,
+            "inputStage": {
+             "stage": "project",
+             "planNodeId": 4,
+             "nReturned": 200,
+             "executionTimeMillisEstimate": 0,
+             "opens": 1,
+             "closes": 1,
+             "saveState": 1,
+             "restoreState": 1,
+             "isEOF": 1,
+             "inputStage": {
+              "stage": "filter",
+              "planNodeId": 2,
+              "nReturned": 200,
+              "executionTimeMillisEstimate": 0,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 1,
+              "restoreState": 1,
+              "isEOF": 1,
+              "numTested": 200,
+              "inputStage": {
+               "stage": "nlj",
+               "planNodeId": 2,
+               "nReturned": 200,
+               "executionTimeMillisEstimate": 0,
+               "opens": 1,
+               "closes": 1,
+               "saveState": 1,
+               "restoreState": 1,
+               "isEOF": 1,
+               "totalDocsExamined": 200,
+               "totalKeysExamined": 200,
+               "collectionScans": 0,
+               "collectionSeeks": 200,
+               "indexScans": 0,
+               "indexSeeks": 1,
+               "indexesUsed": [
+                "tenantId_hashed"
+               ],
+               "innerOpens": 200,
+               "innerCloses": 1,
+               "outerProjects": [],
+               "outerCorrelated": [
+                1,
+                2,
+                3,
+                4,
+                5
+               ],
+               "outerStage": {
+                "stage": "ixseek",
+                "planNodeId": 1,
+                "nReturned": 200,
+                "executionTimeMillisEstimate": 0,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 1,
+                "restoreState": 1,
+                "isEOF": 1,
+                "indexName": "tenantId_hashed",
+                "keysExamined": 200,
+                "seeks": 1,
+                "numReads": 201,
+                "indexKeySlot": 4,
+                "recordIdSlot": 1,
+                "snapshotIdSlot": 2,
+                "indexIdentSlot": 3,
+                "outputSlots": [],
+                "indexKeysToInclude": "00000000000000000000000000000000"
+               },
+               "innerStage": {
+                "stage": "limit",
+                "planNodeId": 2,
+                "nReturned": 200,
+                "executionTimeMillisEstimate": 0,
+                "opens": 200,
+                "closes": 1,
+                "saveState": 1,
+                "restoreState": 1,
+                "isEOF": 1,
+                "limit": 1,
+                "inputStage": {
+                 "stage": "seek",
+                 "planNodeId": 2,
+                 "nReturned": 200,
+                 "executionTimeMillisEstimate": 0,
+                 "opens": 200,
+                 "closes": 1,
+                 "saveState": 1,
+                 "restoreState": 1,
+                 "isEOF": 0,
+                 "numReads": 200,
+                 "recordSlot": 6,
+                 "recordIdSlot": 7,
+                 "seekRecordIdSlot": 1,
+                 "snapshotIdSlot": 2,
+                 "indexIdentSlot": 3,
+                 "indexKeySlot": 4,
+                 "indexKeyPatternSlot": 5,
+                 "scanFieldNames": [
+                  "customerId",
+                  "tenantId"
+                 ],
+                 "scanFieldSlots": [
+                  8,
+                  9
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "nReturned": 5,
+       "executionTimeMillisEstimate": 1
+      },
+      {
+       "$sort": {
+        "sortKey": {
+         "n": -1
+        }
+       },
+       "totalDataSizeSortedBytesEstimate": 1265,
+       "usedDisk": false,
+       "spills": 0,
+       "spilledDataStorageSize": 0,
+       "nReturned": 5,
+       "executionTimeMillisEstimate": 1
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "DC62FA88EB420C096E7BB18DC21B3A08C9C4E43117778DDABE61B766A21905A1",
+   "ok": 1
+  },
+  "unselective": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SINGLE_SHARD",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "ED877F7B",
+       "planCacheShapeHash": "ED877F7B",
+       "planCacheKey": "442A0A09",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "FETCH",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "total": 1
+         },
+         "indexName": "total_1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "total": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 2,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 31,
+    "totalDocsExamined": 31,
+    "executionStages": {
+     "stage": "SINGLE_SHARD",
+     "nReturned": 2,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 31,
+     "totalDocsExamined": 31,
+     "totalChildMillis": 1,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 2,
+       "executionTimeMillis": 1,
+       "totalKeysExamined": 31,
+       "totalDocsExamined": 31,
+       "executionStages": {
+        "isCached": false,
+        "stage": "FETCH",
+        "nReturned": 2,
+        "executionTimeMillisEstimate": 0,
+        "works": 33,
+        "advanced": 2,
+        "needTime": 29,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 31,
+        "alreadyHasObj": 0,
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nReturned": 31,
+         "executionTimeMillisEstimate": 0,
+         "works": 32,
+         "advanced": 31,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "keyPattern": {
+          "total": 1
+         },
+         "indexName": "total_1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "total": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "keysExamined": 31,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "17B2844B43062489750A912C36C49B2D8ADC6372227D96C5E11FE4CA436B25F1",
+   "ok": 1
+  },
+  "lookup_scan": {
+   "mergeType": "specificShard",
+   "mergeShardId": "s2",
+   "splitPipeline": {
+    "shardsPart": [
+     {
+      "$match": {}
+     }
+    ],
+    "mergerPart": [
+     {
+      "$mergeCursors": {}
+     },
+     {
+      "$lookup": {}
+     }
+    ]
+   },
+   "shards": {
+    "s1": {
+     "explainVersion": "1",
+     "queryPlanner": {
+      "namespace": "plans.orders",
+      "indexFilterSet": false,
+      "queryHash": "CDA82D19",
+      "planCacheShapeHash": "CDA82D19",
+      "planCacheKey": "4EF2A8A2",
+      "optimizationTimeMillis": 0,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+       "isCached": false,
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       }
+      }
+     },
+     "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 20,
+      "executionTimeMillis": 0,
+      "totalKeysExamined": 20,
+      "totalDocsExamined": 20,
+      "executionStages": {
+       "isCached": false,
+       "stage": "FETCH",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 22,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "docsExamined": 20,
+       "alreadyHasObj": 0,
+       "inputStage": {
+        "stage": "SHARDING_FILTER",
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "works": 21,
+        "advanced": 20,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "works": 21,
+         "advanced": 20,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "keysExamined": 20,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0
+        }
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "A11D208D38008D1857C56EFBDD7EF1766371ED62AA5F78175A89B95C77914EAF",
+   "ok": 1
+  },
+  "no_results": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SINGLE_SHARD",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "55BBC697",
+       "planCacheShapeHash": "55BBC697",
+       "planCacheKey": "C4E84742",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "FETCH",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "tenantId": "hashed"
+         },
+         "indexName": "tenantId_hashed",
+         "isMultiKey": false,
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "stage": "SINGLE_SHARD",
+     "nReturned": 0,
+     "executionTimeMillis": 0,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 0,
+     "totalChildMillis": 0,
+     "shards": [
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 0,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "isCached": false,
+        "stage": "FETCH",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 2,
+        "advanced": 0,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 0,
+        "alreadyHasObj": 0,
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nReturned": 0,
+         "executionTimeMillisEstimate": 0,
+         "works": 1,
+         "advanced": 0,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "keyPattern": {
+          "tenantId": "hashed"
+         },
+         "indexName": "tenantId_hashed",
+         "isMultiKey": false,
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "keysExamined": 0,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "CE5058E929A87F1B80683AEF521F1DB6B748F43E891FCB470301BA211AE07597",
+   "ok": 1
+  },
+  "all_shards": {
+   "queryPlanner": {
+    "winningPlan": {
+     "stage": "SHARD_MERGE",
+     "shards": [
+      {
+       "explainVersion": "1",
+       "shardName": "s2",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "3AE96DEE",
+       "planCacheShapeHash": "3AE96DEE",
+       "planCacheKey": "59861F02",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "total": 1
+          },
+          "indexName": "total_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "total": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      },
+      {
+       "explainVersion": "1",
+       "shardName": "s1",
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "3AE96DEE",
+       "planCacheShapeHash": "3AE96DEE",
+       "planCacheKey": "59861F02",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "total": 1
+          },
+          "indexName": "total_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "total": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "executionStats": {
+    "nReturned": 4000,
+    "executionTimeMillis": 3,
+    "totalKeysExamined": 4000,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "stage": "SHARD_MERGE",
+     "nReturned": 4000,
+     "executionTimeMillis": 3,
+     "totalKeysExamined": 4000,
+     "totalDocsExamined": 4000,
+     "totalChildMillis": 4,
+     "shards": [
+      {
+       "shardName": "s2",
+       "executionSuccess": true,
+       "nReturned": 1000,
+       "executionTimeMillis": 1,
+       "totalKeysExamined": 1000,
+       "totalDocsExamined": 1000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "nReturned": 1000,
+        "executionTimeMillisEstimate": 0,
+        "works": 1001,
+        "advanced": 1000,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 1000,
+         "executionTimeMillisEstimate": 0,
+         "works": 1001,
+         "advanced": 1000,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "docsExamined": 1000,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 1000,
+          "executionTimeMillisEstimate": 0,
+          "works": 1001,
+          "advanced": 1000,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+           "total": 1
+          },
+          "indexName": "total_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "total": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 1000,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      },
+      {
+       "shardName": "s1",
+       "executionSuccess": true,
+       "nReturned": 3000,
+       "executionTimeMillis": 3,
+       "totalKeysExamined": 3000,
+       "totalDocsExamined": 3000,
+       "executionStages": {
+        "isCached": false,
+        "stage": "SHARDING_FILTER",
+        "nReturned": 3000,
+        "executionTimeMillisEstimate": 1,
+        "works": 3001,
+        "advanced": 3000,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "chunkSkips": 0,
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 3000,
+         "executionTimeMillisEstimate": 0,
+         "works": 3001,
+         "advanced": 3000,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "docsExamined": 3000,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 3000,
+          "executionTimeMillisEstimate": 0,
+          "works": 3001,
+          "advanced": 3000,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+           "total": 1
+          },
+          "indexName": "total_1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "total": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "keysExamined": 3000,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "queryShapeHash": "C01B5041B3EAD85D343974BDC748207803E7A93934E6BACB1808696DD31F823C",
+   "ok": 1
+  }
+ }
+}

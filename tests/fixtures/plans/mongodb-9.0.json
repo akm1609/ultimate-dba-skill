@@ -1,0 +1,2032 @@
+{
+ "context": "mongodb-orders-fixture-v1",
+ "plans": {
+  "tenant_feed": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "1412689E",
+    "planCacheShapeHash": "1412689E",
+    "planCacheKey": "FDA8F21E",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 115,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "LIMIT",
+     "limitAmount": 50,
+     "inputStage": {
+      "stage": "FETCH",
+      "nss": "plans.orders",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward"
+      }
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 50,
+    "executionTimeMillis": 1,
+    "executionTimeMicros": 1688,
+    "totalKeysExamined": 50,
+    "totalDocsExamined": 50,
+    "executionStages": {
+     "isCached": false,
+     "stage": "LIMIT",
+     "nReturned": 50,
+     "executionTimeMillisEstimate": 0,
+     "works": 51,
+     "advanced": 50,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 50,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 50,
+      "executionTimeMillisEstimate": 0,
+      "works": 50,
+      "advanced": 50,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "nss": "plans.orders",
+      "docsExamined": 50,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 50,
+       "executionTimeMillisEstimate": 0,
+       "works": 50,
+       "advanced": 50,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "keysExamined": 50,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0,
+       "peakTrackedMemBytes": 0
+      }
+     }
+    }
+   },
+   "queryShapeHash": "5F65B3EB186A848ED2A6F32CF87AF4A83805E97F1D0CE0383B8B1BCDC0BB279D",
+   "ok": 1
+  },
+  "order_with_customer": {
+   "explainVersion": "2",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "1412689E",
+    "planCacheShapeHash": "1412689E",
+    "planCacheKey": "FDA8F21E",
+    "optimizationTimeMillis": 1,
+    "optimizationTimeMicros": 1068,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "queryPlan": {
+      "stage": "EQ_LOOKUP",
+      "planNodeId": 6,
+      "foreignCollection": "plans.customers",
+      "localField": "customerId",
+      "foreignField": "_id",
+      "asField": "customer",
+      "strategy": "IndexedLoopJoin",
+      "inputStages": [
+       {
+        "stage": "LIMIT",
+        "planNodeId": 3,
+        "limitAmount": 20,
+        "inputStage": {
+         "stage": "FETCH",
+         "planNodeId": 2,
+         "nss": "plans.orders",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "planNodeId": 1,
+          "nss": "plans.orders",
+          "keyPattern": {
+           "tenantId": 1,
+           "state": 1,
+           "createdAt": -1,
+           "_id": -1
+          },
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+           "tenantId": [],
+           "state": [],
+           "createdAt": [],
+           "_id": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward"
+         }
+        }
+       },
+       {
+        "stage": "FETCH",
+        "planNodeId": 5,
+        "nss": "plans.customers",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "planNodeId": 4,
+         "nss": "plans.customers",
+         "keyPattern": {
+          "_id": 1
+         },
+         "indexName": "_id_",
+         "isMultiKey": false,
+         "isUnique": true,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 2,
+    "executionTimeMicros": 2245,
+    "totalKeysExamined": 40,
+    "totalDocsExamined": 40,
+    "executionStages": {
+     "stage": "project",
+     "planNodeId": 6,
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "opens": 1,
+     "closes": 1,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "inputStage": {
+      "stage": "nlj",
+      "planNodeId": 6,
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "totalDocsExamined": 40,
+      "totalKeysExamined": 40,
+      "collectionScans": 0,
+      "collectionSeeks": 40,
+      "indexScans": 0,
+      "indexSeeks": 21,
+      "indexesUsed": [
+       "tenantId_1_state_1_createdAt_-1__id_-1",
+       "_id_"
+      ],
+      "innerOpens": 20,
+      "innerCloses": 1,
+      "outerProjects": [
+       6
+      ],
+      "outerCorrelated": [
+       19
+      ],
+      "outerStage": {
+       "stage": "project",
+       "planNodeId": 6,
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "opens": 1,
+       "closes": 1,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "inputStage": {
+        "stage": "limit",
+        "planNodeId": 3,
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "limit": 20,
+        "inputStage": {
+         "stage": "fetch",
+         "planNodeId": 2,
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "opens": 1,
+         "closes": 1,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 0,
+         "numReads": 20,
+         "inputStage": {
+          "stage": "ixseek",
+          "planNodeId": 1,
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+          "keysExamined": 20,
+          "seeks": 1,
+          "numReads": 20,
+          "indexKeySlot": 3,
+          "recordIdSlot": 1,
+          "snapshotIdSlot": 4,
+          "indexIdentSlot": 2,
+          "outputSlots": [],
+          "indexKeysToInclude": "00000000000000000000000000000000"
+         }
+        }
+       }
+      },
+      "innerStage": {
+       "stage": "limit",
+       "planNodeId": 6,
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "opens": 20,
+       "closes": 1,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "limit": 1,
+       "inputStage": {
+        "stage": "union",
+        "planNodeId": 6,
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "opens": 20,
+        "closes": 1,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 0,
+        "inputSlots": [
+         25,
+         26
+        ],
+        "outputSlots": [
+         27
+        ],
+        "inputStages": [
+         {
+          "stage": "project",
+          "planNodeId": 6,
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "opens": 20,
+          "closes": 20,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "inputStage": {
+           "stage": "group",
+           "planNodeId": 6,
+           "nReturned": 20,
+           "executionTimeMillisEstimate": 0,
+           "opens": 20,
+           "closes": 20,
+           "saveState": 0,
+           "restoreState": 0,
+           "isEOF": 0,
+           "groupBySlots": [],
+           "usedDisk": false,
+           "spills": 0,
+           "spilledBytes": 0,
+           "spilledRecords": 0,
+           "spilledDataStorageSize": 0,
+           "peakTrackedMemBytes": 0,
+           "inputStage": {
+            "stage": "filter",
+            "planNodeId": 6,
+            "nReturned": 20,
+            "executionTimeMillisEstimate": 0,
+            "opens": 20,
+            "closes": 40,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "numTested": 20,
+            "inputStage": {
+             "stage": "nlj",
+             "planNodeId": 6,
+             "nReturned": 20,
+             "executionTimeMillisEstimate": 0,
+             "opens": 20,
+             "closes": 20,
+             "saveState": 0,
+             "restoreState": 0,
+             "isEOF": 1,
+             "totalDocsExamined": 20,
+             "totalKeysExamined": 20,
+             "collectionScans": 0,
+             "collectionSeeks": 20,
+             "indexScans": 0,
+             "indexSeeks": 20,
+             "indexesUsed": [
+              "_id_"
+             ],
+             "innerOpens": 20,
+             "innerCloses": 20,
+             "outerProjects": [],
+             "outerCorrelated": [
+              9,
+              10
+             ],
+             "outerStage": {
+              "stage": "project",
+              "planNodeId": 6,
+              "nReturned": 20,
+              "executionTimeMillisEstimate": 0,
+              "opens": 20,
+              "closes": 20,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "inputStage": {
+               "stage": "unwind",
+               "planNodeId": 6,
+               "nReturned": 20,
+               "executionTimeMillisEstimate": 0,
+               "opens": 20,
+               "closes": 20,
+               "saveState": 0,
+               "restoreState": 0,
+               "isEOF": 1,
+               "inputSlot": 20,
+               "outSlot": 21,
+               "outIndexSlot": 22,
+               "preserveNullAndEmptyArrays": 1,
+               "inputStage": {
+                "stage": "project",
+                "planNodeId": 6,
+                "nReturned": 20,
+                "executionTimeMillisEstimate": 0,
+                "opens": 20,
+                "closes": 20,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "inputStage": {
+                 "stage": "limit",
+                 "planNodeId": 6,
+                 "nReturned": 20,
+                 "executionTimeMillisEstimate": 0,
+                 "opens": 20,
+                 "closes": 20,
+                 "saveState": 0,
+                 "restoreState": 0,
+                 "isEOF": 1,
+                 "limit": 1,
+                 "inputStage": {
+                  "stage": "coscan",
+                  "planNodeId": 6,
+                  "nReturned": 20,
+                  "executionTimeMillisEstimate": 0,
+                  "opens": 20,
+                  "closes": 20,
+                  "saveState": 0,
+                  "restoreState": 0,
+                  "isEOF": 0
+                 }
+                }
+               }
+              }
+             },
+             "innerStage": {
+              "stage": "fetch",
+              "planNodeId": 5,
+              "nReturned": 20,
+              "executionTimeMillisEstimate": 0,
+              "opens": 20,
+              "closes": 20,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "numReads": 20,
+              "inputStage": {
+               "stage": "ixseek",
+               "planNodeId": 4,
+               "nReturned": 20,
+               "executionTimeMillisEstimate": 0,
+               "opens": 20,
+               "closes": 20,
+               "saveState": 0,
+               "restoreState": 0,
+               "isEOF": 1,
+               "indexName": "_id_",
+               "keysExamined": 20,
+               "seeks": 20,
+               "numReads": 20,
+               "indexKeySlot": 13,
+               "recordIdSlot": 11,
+               "snapshotIdSlot": 14,
+               "indexIdentSlot": 12,
+               "outputSlots": [],
+               "indexKeysToInclude": "00000000000000000000000000000000"
+              }
+             }
+            }
+           }
+          }
+         },
+         {
+          "stage": "project",
+          "planNodeId": 6,
+          "nReturned": 0,
+          "executionTimeMillisEstimate": 0,
+          "opens": 0,
+          "closes": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 0,
+          "inputStage": {
+           "stage": "limit",
+           "planNodeId": 6,
+           "nReturned": 0,
+           "executionTimeMillisEstimate": 0,
+           "opens": 0,
+           "closes": 0,
+           "saveState": 0,
+           "restoreState": 0,
+           "isEOF": 0,
+           "inputStage": {
+            "stage": "coscan",
+            "planNodeId": 6,
+            "nReturned": 0,
+            "executionTimeMillisEstimate": 0,
+            "opens": 0,
+            "closes": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 0
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "2BA93C170AD7EAA4A5DE58679874EE313558AB831CB071A80056D368A54ECC24",
+   "ok": 1
+  },
+  "close_stale": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "86F50691",
+    "planCacheShapeHash": "86F50691",
+    "planCacheKey": "657C2BC5",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 181,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "UPDATE",
+     "inputStage": {
+      "stage": "FETCH",
+      "nss": "plans.orders",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward"
+      }
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 404,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "isCached": false,
+     "stage": "UPDATE",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 0,
+     "needTime": 20,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nMatched": 20,
+     "nWouldModify": 20,
+     "nWouldUpsert": 0,
+     "peakTrackedMemBytes": 190,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 21,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 20,
+      "restoreState": 20,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 21,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 20,
+       "restoreState": 20,
+       "isEOF": 1,
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0,
+       "peakTrackedMemBytes": 0
+      }
+     }
+    }
+   },
+   "queryShapeHash": "C40A8A9FB6709BFAB9D56934B7F095BF0BF59E9C21803A8A1CC23BC030C41259",
+   "peakTrackedMemBytes": 190,
+   "ok": 1
+  },
+  "by_id": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "AFF3C62D",
+    "planCacheShapeHash": "AFF3C62D",
+    "planCacheKey": "B01E8564",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 28,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "EXPRESS_IXSCAN",
+     "keyPattern": {
+      "_id": 1
+     },
+     "indexName": "_id_"
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 1,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 126,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "isCached": false,
+     "stage": "EXPRESS_IXSCAN",
+     "keyPattern": {
+      "_id": 1
+     },
+     "indexName": "_id_",
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0,
+     "keysExamined": 1,
+     "docsExamined": 1
+    }
+   },
+   "ok": 1
+  },
+  "covered_count": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "22FEA69D",
+    "planCacheShapeHash": "22FEA69D",
+    "planCacheKey": "F2DEB1CB",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 169,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "COUNT",
+     "inputStage": {
+      "stage": "COUNT_SCAN",
+      "nss": "plans.orders",
+      "keyPattern": {
+       "tenantId": 1,
+       "state": 1,
+       "createdAt": -1,
+       "_id": -1
+      },
+      "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "tenantId": [],
+       "state": [],
+       "createdAt": [],
+       "_id": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 325,
+    "totalKeysExamined": 201,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "isCached": false,
+     "stage": "COUNT",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 201,
+     "advanced": 0,
+     "needTime": 200,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nCounted": 200,
+     "nSkipped": 0,
+     "inputStage": {
+      "stage": "COUNT_SCAN",
+      "nReturned": 200,
+      "executionTimeMillisEstimate": 0,
+      "works": 201,
+      "advanced": 200,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keysExamined": 201,
+      "peakTrackedMemBytes": 0,
+      "nss": "plans.orders",
+      "keyPattern": {
+       "tenantId": 1,
+       "state": 1,
+       "createdAt": -1,
+       "_id": -1
+      },
+      "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "tenantId": [],
+       "state": [],
+       "createdAt": [],
+       "_id": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2
+     }
+    }
+   },
+   "queryShapeHash": "2F0ED80F7EC3F74413B2FC5983B9B72FA82807ACFE7ED9352BBB5B068CC3BC86",
+   "ok": 1
+  },
+  "grouped": {
+   "explainVersion": "2",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "3DB40216",
+    "planCacheShapeHash": "3DB40216",
+    "planCacheKey": "D8D386AC",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 370,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "queryPlan": {
+      "stage": "GROUP",
+      "planNodeId": 3,
+      "inputStage": {
+       "stage": "PROJECTION_COVERED",
+       "planNodeId": 2,
+       "transformBy": {
+        "state": true,
+        "_id": false
+       },
+       "inputStage": {
+        "stage": "IXSCAN",
+        "planNodeId": 1,
+        "nss": "plans.orders",
+        "keyPattern": {
+         "tenantId": 1,
+         "state": 1,
+         "createdAt": -1,
+         "_id": -1
+        },
+        "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "tenantId": [],
+         "state": [],
+         "createdAt": [],
+         "_id": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward"
+       }
+      }
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 3,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 715,
+    "totalKeysExamined": 200,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "stage": "project",
+     "planNodeId": 3,
+     "nReturned": 3,
+     "executionTimeMillisEstimate": 0,
+     "opens": 1,
+     "closes": 1,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "inputStage": {
+      "stage": "group",
+      "planNodeId": 3,
+      "nReturned": 3,
+      "executionTimeMillisEstimate": 0,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "groupBySlots": [
+       5
+      ],
+      "usedDisk": false,
+      "spills": 0,
+      "spilledBytes": 0,
+      "spilledRecords": 0,
+      "spilledDataStorageSize": 0,
+      "peakTrackedMemBytes": 100,
+      "inputStage": {
+       "stage": "project",
+       "planNodeId": 3,
+       "nReturned": 200,
+       "executionTimeMillisEstimate": 0,
+       "opens": 1,
+       "closes": 2,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "inputStage": {
+        "stage": "ixseek",
+        "planNodeId": 1,
+        "nReturned": 200,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 2,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+        "keysExamined": 200,
+        "seeks": 1,
+        "numReads": 201,
+        "recordIdSlot": 1,
+        "outputSlots": [
+         2
+        ],
+        "indexKeysToInclude": "00000000000000000000000000000010"
+       }
+      }
+     }
+    }
+   },
+   "queryShapeHash": "7EB4E486A162E5938BF308D35B6377F84330148697ADB1302309EC1E19916C4B",
+   "peakTrackedMemBytes": 100,
+   "ok": 1
+  },
+  "delete_stale": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "86F50691",
+    "planCacheShapeHash": "86F50691",
+    "planCacheKey": "657C2BC5",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 165,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "BATCHED_DELETE",
+     "inputStage": {
+      "stage": "FETCH",
+      "nss": "plans.orders",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward"
+      }
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 298,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "isCached": false,
+     "stage": "BATCHED_DELETE",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 0,
+     "needTime": 20,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nWouldDelete": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 21,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 21,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0,
+       "peakTrackedMemBytes": 0
+      }
+     }
+    }
+   },
+   "queryShapeHash": "DE1ABDBB0DE28CE3ADE4FB3D4F0C431690657C1E80BFBF5A374E0EB5E09B0511",
+   "ok": 1
+  },
+  "update_by_id": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 97,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "EXPRESS_UPDATE",
+     "keyPattern": {
+      "_id": 1
+     },
+     "indexName": "_id_"
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 185,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "isCached": false,
+     "stage": "EXPRESS_UPDATE",
+     "keyPattern": {
+      "_id": 1
+     },
+     "indexName": "_id_",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "keysExamined": 1,
+     "docsExamined": 1,
+     "nWouldModify": 1,
+     "nWouldUpsert": 0,
+     "nWouldDelete": 0
+    }
+   },
+   "ok": 1
+  },
+  "collection_scan": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "CE014853",
+    "planCacheShapeHash": "CE014853",
+    "planCacheKey": "989BD561",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 101,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "COLLSCAN",
+     "nss": "plans.orders",
+     "direction": "forward"
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 80,
+    "executionTimeMillis": 1,
+    "executionTimeMicros": 1185,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "isCached": false,
+     "stage": "COLLSCAN",
+     "nReturned": 80,
+     "executionTimeMillisEstimate": 0,
+     "works": 4001,
+     "advanced": 80,
+     "needTime": 3920,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nss": "plans.orders",
+     "direction": "forward",
+     "docsExamined": 4000,
+     "seeks": 0
+    }
+   },
+   "queryShapeHash": "CD1FA93CA4A2B9DBB3930A29A6DD6B7AFE4B55B4F3C672A58AF086A62F37340A",
+   "ok": 1
+  },
+  "scan_delete": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "CE014853",
+    "planCacheShapeHash": "CE014853",
+    "planCacheKey": "989BD561",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 65,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "BATCHED_DELETE",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "nss": "plans.orders",
+      "direction": "forward"
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 1,
+    "executionTimeMicros": 1401,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "isCached": false,
+     "stage": "BATCHED_DELETE",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 4001,
+     "advanced": 0,
+     "needTime": 4000,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nWouldDelete": 80,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "nReturned": 80,
+      "executionTimeMillisEstimate": 0,
+      "works": 4001,
+      "advanced": 80,
+      "needTime": 3920,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "direction": "forward",
+      "docsExamined": 4000,
+      "seeks": 0
+     }
+    }
+   },
+   "queryShapeHash": "2893AEA2C7D8D6700675BA3883D7A4D0C8687DC1A0E32A96CFA2C6CE48B02AFD",
+   "ok": 1
+  },
+  "memory_sort": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "C35F64DB",
+    "planCacheShapeHash": "C35F64DB",
+    "planCacheKey": "63EC6AC9",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 118,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "SORT",
+     "sortPattern": {
+      "total": 1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 5,
+     "type": "simple",
+     "inputStage": {
+      "stage": "FETCH",
+      "nss": "plans.orders",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward"
+      }
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 5,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 505,
+    "totalKeysExamined": 200,
+    "totalDocsExamined": 200,
+    "executionStages": {
+     "isCached": false,
+     "stage": "SORT",
+     "nReturned": 5,
+     "executionTimeMillisEstimate": 0,
+     "works": 207,
+     "advanced": 5,
+     "needTime": 201,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "sortPattern": {
+      "total": 1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 5,
+     "type": "simple",
+     "totalDataSizeSorted": 712,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledRecords": 0,
+     "spilledBytes": 0,
+     "spilledDataStorageSize": 0,
+     "peakTrackedMemBytes": 720,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 200,
+      "executionTimeMillisEstimate": 0,
+      "works": 201,
+      "advanced": 200,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "docsExamined": 200,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 200,
+       "executionTimeMillisEstimate": 0,
+       "works": 201,
+       "advanced": 200,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "nss": "plans.orders",
+       "keyPattern": {
+        "tenantId": 1,
+        "state": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "tenantId": [],
+        "state": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "keysExamined": 200,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0,
+       "peakTrackedMemBytes": 0
+      }
+     }
+    }
+   },
+   "queryShapeHash": "A6FB062AA041FC31F36B23768DFA899715BC30B193AA0A81655E5B1A8EEDDA67",
+   "peakTrackedMemBytes": 720,
+   "ok": 1
+  },
+  "pipeline_sort": {
+   "explainVersion": "2",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "plans.orders",
+       "indexFilterSet": false,
+       "queryHash": "76399332",
+       "planCacheShapeHash": "76399332",
+       "planCacheKey": "ED13930B",
+       "optimizationTimeMillis": 0,
+       "optimizationTimeMicros": 247,
+       "cursorType": "regular",
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "prunedSimilarIndexes": false,
+       "winningPlan": {
+        "isCached": false,
+        "queryPlan": {
+         "stage": "GROUP",
+         "planNodeId": 4,
+         "inputStage": {
+          "stage": "FETCH",
+          "planNodeId": 2,
+          "nss": "plans.orders",
+          "inputStage": {
+           "stage": "IXSCAN",
+           "planNodeId": 1,
+           "nss": "plans.orders",
+           "keyPattern": {
+            "tenantId": 1,
+            "state": 1,
+            "createdAt": -1,
+            "_id": -1
+           },
+           "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+           "isMultiKey": false,
+           "multiKeyPaths": {
+            "tenantId": [],
+            "state": [],
+            "createdAt": [],
+            "_id": []
+           },
+           "isUnique": false,
+           "isSparse": false,
+           "isPartial": false,
+           "indexVersion": 2,
+           "direction": "forward"
+          }
+         }
+        }
+       }
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 5,
+       "executionTimeMillis": 0,
+       "executionTimeMicros": 789,
+       "totalKeysExamined": 200,
+       "totalDocsExamined": 200,
+       "executionStages": {
+        "stage": "project",
+        "planNodeId": 4,
+        "nReturned": 5,
+        "executionTimeMillisEstimate": 0,
+        "opens": 1,
+        "closes": 1,
+        "saveState": 2,
+        "restoreState": 1,
+        "isEOF": 1,
+        "inputStage": {
+         "stage": "group",
+         "planNodeId": 4,
+         "nReturned": 5,
+         "executionTimeMillisEstimate": 0,
+         "opens": 1,
+         "closes": 1,
+         "saveState": 2,
+         "restoreState": 1,
+         "isEOF": 1,
+         "groupBySlots": [
+          11
+         ],
+         "usedDisk": false,
+         "spills": 0,
+         "spilledBytes": 0,
+         "spilledRecords": 0,
+         "spilledDataStorageSize": 0,
+         "peakTrackedMemBytes": 250,
+         "inputStage": {
+          "stage": "project",
+          "planNodeId": 4,
+          "nReturned": 200,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 2,
+          "saveState": 2,
+          "restoreState": 1,
+          "isEOF": 1,
+          "inputStage": {
+           "stage": "fetch",
+           "planNodeId": 2,
+           "nReturned": 200,
+           "executionTimeMillisEstimate": 0,
+           "opens": 1,
+           "closes": 2,
+           "saveState": 2,
+           "restoreState": 1,
+           "isEOF": 1,
+           "numReads": 200,
+           "inputStage": {
+            "stage": "ixseek",
+            "planNodeId": 1,
+            "nReturned": 200,
+            "executionTimeMillisEstimate": 0,
+            "opens": 1,
+            "closes": 2,
+            "saveState": 2,
+            "restoreState": 1,
+            "isEOF": 1,
+            "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+            "keysExamined": 200,
+            "seeks": 1,
+            "numReads": 201,
+            "indexKeySlot": 3,
+            "recordIdSlot": 1,
+            "snapshotIdSlot": 4,
+            "indexIdentSlot": 2,
+            "outputSlots": [],
+            "indexKeysToInclude": "00000000000000000000000000000000"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "nReturned": 5,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$sort": {
+      "sortKey": {
+       "n": -1
+      }
+     },
+     "totalDataSizeSortedBytesEstimate": 1225,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledBytes": 0,
+     "spilledRecords": 0,
+     "spilledDataStorageSize": 0,
+     "nReturned": 5,
+     "executionTimeMillisEstimate": 0,
+     "peakTrackedMemBytes": 1225
+    }
+   ],
+   "queryShapeHash": "DC62FA88EB420C096E7BB18DC21B3A08C9C4E43117778DDABE61B766A21905A1",
+   "peakTrackedMemBytes": 1225,
+   "ok": 1
+  },
+  "unselective": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "DFBC713E",
+    "planCacheShapeHash": "DFBC713E",
+    "planCacheKey": "E059CA1E",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 934,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nss": "plans.orders",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nss": "plans.orders",
+      "keyPattern": {
+       "total": 1
+      },
+      "indexName": "total_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "total": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward"
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 2,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 981,
+    "totalKeysExamined": 42,
+    "totalDocsExamined": 42,
+    "executionStages": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nReturned": 2,
+     "executionTimeMillisEstimate": 0,
+     "works": 44,
+     "advanced": 2,
+     "needTime": 40,
+     "needYield": 0,
+     "saveState": 1,
+     "restoreState": 1,
+     "isEOF": 1,
+     "nss": "plans.orders",
+     "docsExamined": 42,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 42,
+      "executionTimeMillisEstimate": 0,
+      "works": 43,
+      "advanced": 42,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "keyPattern": {
+       "total": 1
+      },
+      "indexName": "total_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "total": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "keysExamined": 42,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0,
+      "peakTrackedMemBytes": 0
+     }
+    }
+   },
+   "queryShapeHash": "17B2844B43062489750A912C36C49B2D8ADC6372227D96C5E11FE4CA436B25F1",
+   "ok": 1
+  },
+  "lookup_scan": {
+   "explainVersion": "2",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "86F50691",
+    "planCacheShapeHash": "86F50691",
+    "planCacheKey": "657C2BC5",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 327,
+    "optimizedPipeline": true,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "queryPlan": {
+      "stage": "EQ_LOOKUP",
+      "planNodeId": 4,
+      "foreignCollection": "plans.customers",
+      "localField": "customerId",
+      "foreignField": "code",
+      "asField": "c",
+      "strategy": "HashJoin",
+      "inputStages": [
+       {
+        "stage": "FETCH",
+        "planNodeId": 2,
+        "nss": "plans.orders",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "planNodeId": 1,
+         "nss": "plans.orders",
+         "keyPattern": {
+          "tenantId": 1,
+          "state": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "tenantId": [],
+          "state": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward"
+        }
+       },
+       {
+        "stage": "COLLSCAN",
+        "planNodeId": 3,
+        "nss": "plans.customers",
+        "direction": "forward"
+       }
+      ]
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 806,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 120,
+    "executionStages": {
+     "stage": "project",
+     "planNodeId": 4,
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "opens": 1,
+     "closes": 1,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "inputStage": {
+      "stage": "project",
+      "planNodeId": 4,
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "opens": 1,
+      "closes": 1,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "inputStage": {
+       "stage": "hash_lookup",
+       "planNodeId": 4,
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "opens": 1,
+       "closes": 1,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 1,
+       "totalDocsExamined": 120,
+       "totalKeysExamined": 20,
+       "collectionScans": 1,
+       "collectionSeeks": 20,
+       "indexScans": 0,
+       "indexSeeks": 1,
+       "indexesUsed": [
+        "tenantId_1_state_1_createdAt_-1__id_-1"
+       ],
+       "usedDisk": false,
+       "spills": 0,
+       "spilledRecords": 0,
+       "spilledBytes": 0,
+       "spilledDataStorageSize": 0,
+       "peakTrackedMemBytes": 3200,
+       "inputStages": [
+        {
+         "stage": "project",
+         "planNodeId": 4,
+         "nReturned": 20,
+         "executionTimeMillisEstimate": 0,
+         "opens": 1,
+         "closes": 1,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "inputStage": {
+          "stage": "fetch",
+          "planNodeId": 2,
+          "nReturned": 20,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "numReads": 20,
+          "inputStage": {
+           "stage": "ixseek",
+           "planNodeId": 1,
+           "nReturned": 20,
+           "executionTimeMillisEstimate": 0,
+           "opens": 1,
+           "closes": 1,
+           "saveState": 0,
+           "restoreState": 0,
+           "isEOF": 1,
+           "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+           "keysExamined": 20,
+           "seeks": 1,
+           "numReads": 21,
+           "indexKeySlot": 3,
+           "recordIdSlot": 1,
+           "snapshotIdSlot": 4,
+           "indexIdentSlot": 2,
+           "outputSlots": [],
+           "indexKeysToInclude": "00000000000000000000000000000000"
+          }
+         }
+        },
+        {
+         "stage": "project",
+         "planNodeId": 4,
+         "nReturned": 100,
+         "executionTimeMillisEstimate": 0,
+         "opens": 1,
+         "closes": 1,
+         "saveState": 0,
+         "restoreState": 0,
+         "isEOF": 1,
+         "inputStage": {
+          "stage": "scan",
+          "planNodeId": 3,
+          "nReturned": 100,
+          "executionTimeMillisEstimate": 0,
+          "opens": 1,
+          "closes": 1,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "numReads": 100,
+          "recordSlot": 9,
+          "recordIdSlot": 10,
+          "scanFieldNames": [
+           "code"
+          ],
+          "scanFieldSlots": [
+           11
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "queryShapeHash": "A11D208D38008D1857C56EFBDD7EF1766371ED62AA5F78175A89B95C77914EAF",
+   "peakTrackedMemBytes": 3200,
+   "ok": 1
+  },
+  "no_results": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "22FEA69D",
+    "planCacheShapeHash": "22FEA69D",
+    "planCacheKey": "F2DEB1CB",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 55,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nss": "plans.orders",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nss": "plans.orders",
+      "keyPattern": {
+       "tenantId": 1,
+       "state": 1,
+       "createdAt": -1,
+       "_id": -1
+      },
+      "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "tenantId": [],
+       "state": [],
+       "createdAt": [],
+       "_id": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward"
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "executionTimeMicros": 117,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 1,
+     "advanced": 0,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nss": "plans.orders",
+     "docsExamined": 0,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 1,
+      "advanced": 0,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "keyPattern": {
+       "tenantId": 1,
+       "state": 1,
+       "createdAt": -1,
+       "_id": -1
+      },
+      "indexName": "tenantId_1_state_1_createdAt_-1__id_-1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "tenantId": [],
+       "state": [],
+       "createdAt": [],
+       "_id": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "keysExamined": 0,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0,
+      "peakTrackedMemBytes": 0
+     }
+    }
+   },
+   "queryShapeHash": "CE5058E929A87F1B80683AEF521F1DB6B748F43E891FCB470301BA211AE07597",
+   "ok": 1
+  },
+  "all_shards": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "plans.orders",
+    "indexFilterSet": false,
+    "queryHash": "7A67F1A5",
+    "planCacheShapeHash": "7A67F1A5",
+    "planCacheKey": "13BF3179",
+    "optimizationTimeMillis": 0,
+    "optimizationTimeMicros": 77,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nss": "plans.orders",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nss": "plans.orders",
+      "keyPattern": {
+       "total": 1
+      },
+      "indexName": "total_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "total": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward"
+     }
+    }
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 4000,
+    "executionTimeMillis": 2,
+    "executionTimeMicros": 2074,
+    "totalKeysExamined": 4000,
+    "totalDocsExamined": 4000,
+    "executionStages": {
+     "isCached": false,
+     "stage": "FETCH",
+     "nReturned": 4000,
+     "executionTimeMillisEstimate": 0,
+     "works": 4001,
+     "advanced": 4000,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "nss": "plans.orders",
+     "docsExamined": 4000,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 4000,
+      "executionTimeMillisEstimate": 0,
+      "works": 4001,
+      "advanced": 4000,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "nss": "plans.orders",
+      "keyPattern": {
+       "total": 1
+      },
+      "indexName": "total_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "total": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "keysExamined": 4000,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0,
+      "peakTrackedMemBytes": 0
+     }
+    }
+   },
+   "queryShapeHash": "C01B5041B3EAD85D343974BDC748207803E7A93934E6BACB1808696DD31F823C",
+   "ok": 1
+  }
+ }
+}

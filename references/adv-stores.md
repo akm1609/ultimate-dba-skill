@@ -10,9 +10,7 @@ Choose by invariants and access pattern. Record the actual topology, partition p
 
 ## MongoDB
 
-- [Embed or reference](https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/) based on joint reads, bounded growth, independent update rates and atomicity. Avoid unbounded arrays. Define schema validation, BSON types, object ID mapping, missing vs null fields and uniqueness scope. For a sharded collection check targeting, cardinality, frequency, monotonically growing keys and uniqueness restrictions.
-- Start with [equality, sort, range](https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/) on compound keys. Compare a selective range before sort. Check collation, partial predicates, array multikey behavior and sort direction. For an estimate in mongosh, use `db.orders.find({tenantId: 42, state: "open"}).sort({createdAt: -1, _id: -1}).limit(50).explain("queryPlanner")`. With authorized runtime evidence compare keys/documents examined, returned rows, in-memory sorts and shard targeting.
-- [Single-document writes are atomic](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/). Use a version predicate to detect conflicts. Specify read/write concern and transaction retries. Expand with a schema version and dual-compatible readers, migrate in bounded key ranges and record pre-images. For streams preserve resume tokens, history coverage and delete keys. Revert only unchanged versions.
+Use the [MongoDB guide](adv-mongodb.md) for modeling, indexes, problems that appear only under load, explain output, audits, plan checks and reversible changes.
 
 ## Redis
 

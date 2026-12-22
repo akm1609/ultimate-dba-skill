@@ -7,6 +7,7 @@ Use this for an end-to-end review of an existing schema: table design, keys, rel
 | Input | What it gives | Use when |
 | --- | --- | --- |
 | Snapshot JSON from [PostgreSQL](../assets/audit/snapshot_postgresql.sql) or [MySQL](../assets/audit/snapshot_mysql.sql) | Types, keys, constraints, indexes, size estimates and sequence usage. PostgreSQL adds planner statistics and index usage counters. No row values. | Default. The user runs it with a read-only role, preferably on a replica, and shares the file. |
+| Snapshot JSON from [MongoDB](../assets/audit/snapshot_mongodb.js) | Field paths, BSON types, missing and null shares, array lengths, document sizes, validators, indexes, usage and shard keys, from a random sample. No field values. | Default for MongoDB. It reads up to 1,000 documents or about 64 MB per collection into the shell, so tell the user and prefer a secondary. |
 | Schema-only dump (`pg_dump --schema-only`, `mysqldump --no-data`) | DDL only | No snapshot is possible. Statistics and usage checks are skipped. |
 | Live read-only access | The same snapshot | Only with explicit authorization. Run the snapshot yourself under the same rules. |
 
@@ -18,7 +19,7 @@ Row estimates, sizes, comments and sequence percentages can still reveal busines
 2. `python3 scripts/audit_schema.py digest snapshot.json` prints one line per column with keys, declared and inferred references, NULL and distinct estimates, then constraints and indexes with scans and size. Read the digest, not the raw JSON.
 3. Up to about 40 tables, review in one pass. Above that, `groups snapshot.json --max-tables 25` splits tables along relationships. Review each group with its boundary tables as context. If the client can run subagents, dispatch one reviewer per group with the [auditor brief](../agents/claude/dba-schema-auditor.md). Otherwise review groups in turn and carry only the findings forward. Merge, deduplicate and rank across groups at the end.
 4. Apply the judgment checklist. The script finds patterns. You decide intent.
-5. Confirm data-dependent candidates with the [PostgreSQL](../assets/audit/profile_postgresql.sql) or [MySQL](../assets/audit/profile_mysql.sql) probes: duplicates on a business key, functional dependencies, copy drift, orphans, exact NULL counts and JSON keys. They read table data, so they need explicit authorization, a replica or copy and timeouts. They return counts and key names only.
+5. Confirm data-dependent candidates with the [PostgreSQL](../assets/audit/profile_postgresql.sql), [MySQL](../assets/audit/profile_mysql.sql) or [MongoDB](../assets/audit/profile_mongodb.js) probes: duplicates on a business key, functional dependencies, copy drift, orphans, exact NULL counts and JSON keys, or for MongoDB exact types, extremes, orphans and duplicates. They read table data, so they need explicit authorization, a replica or copy and timeouts. They return counts and key names only.
 
 Without Python, read the snapshot or DDL and apply the rules in the script's `RULES` table by hand. Say which checks you could not run.
 
@@ -49,4 +50,5 @@ Then ask which items to turn into change plans.
 ## Engine notes for remediation
 
 - **PostgreSQL** — add foreign keys as `NOT VALID`, then `VALIDATE CONSTRAINT`. Build indexes with `CREATE INDEX CONCURRENTLY`. Changing integer to bigint in place rewrites the table under ACCESS EXCLUSIVE. Use a new column kept current by the application or a trigger, a batched backfill and a short swap.
+- **MongoDB** — "table" means collection. Embedding and duplication are often deliberate, so judge them by growth, ownership and drift rather than normal forms. Field findings come from a sample: absence of a finding is not proof. Use the rollout and rollback table in the [MongoDB guide](adv-mongodb.md).
 - **MySQL/InnoDB** — adding a foreign key with `foreign_key_checks` enabled uses the COPY algorithm. With checks disabled it is INPLACE, but existing orphans go undetected, so count them first. Column type and character set changes use COPY: plan an online schema change tool after checking its trigger, foreign key and replication limits. InnoDB secondary indexes carry the primary key, so a wide text primary key enlarges every index.
