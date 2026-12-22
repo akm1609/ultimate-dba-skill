@@ -37,7 +37,8 @@ Start `.dba/recorded.json` from the [example](../assets/project/recorded.example
 - Clean up with `deleteMany({})` rather than dropping the database, which also deletes the recording. The report step fails if entries were lost or the profiler was off at the end. Raise `DBA_PROFILE_MB` (default 256) for long suites.
 - `mongos` has no profiler. Record on a standalone or a one-member replica set, since each member profiles only its own operations and reads sent to a secondary would be missed. Check shard targeting with listed queries.
 - Parallel workers with a database each need a recording each.
-- Joined collections are checked only for `$lookup` with a `foreignField`. A `$lookup` with only a `pipeline`, a `$graphLookup` or a `$unionWith` can scan unnoticed, above all on 7.0, whose profiler doesn't count those documents. Pin such queries in `.dba/plans.json` or explain the inner query directly.
+- Tell the user how joins are judged, because the profiler alone gives false confidence: on 7.0 it reports zero documents examined for a `$lookup` that scans the joined collection. The recorder therefore looks up that collection's indexes and fails the join when none starts with `foreignField`.
+- Joined collections are checked only for `$lookup` with a `foreignField`. A `$lookup` with only a `pipeline`, a `$graphLookup` or a `$unionWith` can scan unnoticed, above all on 7.0. Pin such queries in `.dba/plans.json` or explain the inner query directly.
 
 ### Pin the hottest queries
 
